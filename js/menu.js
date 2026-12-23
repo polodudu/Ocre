@@ -1,10 +1,10 @@
 // Menu : tout ce qui n'a pas besoin de rester a l'ecran pendant qu'on joue
-import { S, best, busy, slots, hab, stage, objective, objective2, niv, can, bcost, lab, totals } from './game.js?v=8e786680';
-import { ARMEE, BR, NIV, RES, STAGES } from './content.js?v=8e786680';
-import { SITES } from './vie.js?v=8e786680';
-import * as Lg from './ligne.js?v=8e786680';
-import * as Wr from './guerre.js?v=8e786680';
-import { $, icon, nf, tf, hm, listCost, momt, dial, turnDial } from './ui.js?v=8e786680';
+import { S, best, busy, slots, hab, stage, objective, objective2, niv, can, bcost, lab, totals } from './game.js?v=f6fc1d74';
+import { ARMEE, BR, NIV, RES, STAGES } from './content.js?v=f6fc1d74';
+import { SITES } from './vie.js?v=f6fc1d74';
+import * as Lg from './ligne.js?v=f6fc1d74';
+import * as Wr from './guerre.js?v=f6fc1d74';
+import { $, icon, nf, tf, hm, listCost, momt, dial, turnDial } from './ui.js?v=f6fc1d74';
 const s_ = n => n > 1 ? 's' : '';
 export class Menu {
   constructor(on, ui) { this.on = on; this.ui = ui; const E = $('accueil'); E.addEventListener('pointerdown', e => e.stopPropagation()); E.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; e.stopPropagation(); on.sound('tap'); this.va(b.dataset.m); }); }

@@ -1,9 +1,9 @@
 // Relief : hauteurs (processeur + carte graphique), niveaux de detail, matiere du sol, ombres des montagnes
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao, mips, free } from './gl.js?v=8e786680';
-import { COMMON, SHADOWS, HEIGHT, FRAME } from './glsl.js?v=8e786680';
-import { DETAIL, makeDetail, microDetail } from './detail.js?v=8e786680';
-import { packed, unpack16, image } from './data.js?v=8e786680';
-import { boxIn, clamp } from './math.js?v=8e786680';
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao, mips, free } from './gl.js?v=f6fc1d74';
+import { COMMON, SHADOWS, HEIGHT, FRAME } from './glsl.js?v=f6fc1d74';
+import { DETAIL, makeDetail, microDetail } from './detail.js?v=f6fc1d74';
+import { packed, unpack16, image } from './data.js?v=f6fc1d74';
+import { boxIn, clamp } from './math.js?v=f6fc1d74';
 export const N = 2048, HALF = 2048, FN = 1024, FHALF = 20480;
 export const T = { h: null, far: null, noise: null, maskB: null, maskC: null, maskA: null };
 // ---------- bruit periodique 256x256x4 (partage processeur / carte graphique)

@@ -1,10 +1,10 @@
 // Batailles : calcul a pas fixe et graine connue. Le meme calcul sert au resultat instantane et a la scene en 3D.
-import { rng } from './math.js?v=8e786680';
+import { rng } from './math.js?v=f6fc1d74';
 // place : dans une barge ou a l'arsenal ; quai : au spatioport ; w et alt : distance et altitude de combat ; m : longueur en metres
 export const U = {
-  commando: { n: 'Commando', nn: 'Commandos', cl: 'sol', hum: 1, hp: 92, dps: 8.5, rg: 58, ra: 90, sp: 6, cad: .5, c: { fe: 90, si: 70, gl: 60 }, t: 26, place: 1, d: 'Soldat humain. Précis, il tire aussi sur les barges. Demande des habitants.' },
-  traqueur: { n: 'Traqueur', nn: 'Traqueurs', cl: 'sol', rob: 1, hp: 86, dps: 7, rg: 46, sp: 9.5, cad: .35, c: { fe: 150, si: 90 }, t: 22, place: 1, d: "Robot à quatre pattes. Rapide, bon marché, sans état d'âme." },
-  colosse: { n: 'Colosse', nn: 'Colosses', cl: 'sol', rob: 1, hp: 1000, dps: 50, rg: 80, ra: 145, sp: 4.4, cad: 1.1, c: { fe: 1200, si: 800, gl: 150 }, t: 170, place: 6, lv: 3, d: 'Quatre mètres de blindage, un canon et des missiles contre les avions.' },
+  commando: { n: 'Commando', nn: 'Commandos', cl: 'sol', hum: 1, hp: 92, dps: 8.5, rg: 58, ra: 90, sp: 6, cad: .5, c: { fe: 90, si: 70, gl: 60 }, t: 26, place: 1, d: 'Un de tes habitants dans une armure de combat. Précis, il défend la base, part à l\'assaut et tire aussi sur les barges.' },
+  traqueur: { n: 'Traqueur', nn: 'Traqueurs', cl: 'sol', rob: 1, hp: 86, dps: 7, rg: 46, sp: 9.5, cad: .35, c: { fe: 150, si: 90 }, t: 22, place: 1, d: "Ton soldat de base, à quatre pattes. Il défend la base quand on t'attaque et part piller dans les barges. Rapide et bon marché." },
+  colosse: { n: 'Colosse', nn: 'Colosses', cl: 'sol', rob: 1, hp: 1000, dps: 50, rg: 80, ra: 145, sp: 4.4, cad: 1.1, c: { fe: 1200, si: 800, gl: 150 }, t: 170, place: 6, lv: 3, d: 'Quatre mètres de blindage. Il encaisse pour les autres, avec un canon et des missiles contre les avions.' },
   sonde: { n: 'Sonde', nn: 'Sondes', air: 1, cl: 'essaim', hp: 30, dps: 0, rg: 0, sp: 90, cad: 9, c: { fe: 90, si: 180 }, t: 25, quai: 1, lv: 1, m: 4, d: "Espionne une planète : défenses, armée et butin. À envoyer avant toute attaque." },
   barge: { n: 'Barge', nn: 'Barges', air: 1, cl: 'barge', hp: 840, dps: 9, rg: 120, sp: 50, cad: .6, c: { fe: 1000, si: 600, gl: 250 }, t: 140, quai: 3, cap: 12, soute: 2500, lv: 1, m: 30, d: 'Débarque 12 places de troupes. Sans troupes au sol, pas de butin.' },
   chasseur: { n: 'Chasseur', nn: 'Chasseurs', air: 1, cl: 'essaim', hp: 380, dps: 32, rg: 185, sp: 62, cad: .4, c: { fe: 650, si: 450, gl: 160 }, t: 110, quai: 2, lv: 2, m: 20, d: 'Rapide, dur à toucher. Il abat les barges et les autres chasseurs.' },

@@ -154,3 +154,4 @@ html.appli,html.appli body{height:100vh;bottom:auto}#inst .tin{margin:0 0 10px}
 @media (orientation:landscape) and (max-height:345px){#ac-c button{min-height:0;padding:4px 6px}#ac-c svg{width:20px;height:20px;margin-bottom:2px}#ac-c b{font-size:15px}#ac-c small{font-size:12.5px}#ac-e .ac-n svg{width:40px;height:40px}.ac-n>b{width:40px}}
 #hud:has(#tuto:not([hidden])) #obj i{display:none!important}
 #card{z-index:6}
+#b-vue{right:16px;bottom:88px;width:52px;height:52px}#b-vue svg{width:25px;height:25px}#vit{position:absolute;right:178px;bottom:26px;margin:0;font-size:14px;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.7)}#vit b{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}

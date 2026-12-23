@@ -1,5 +1,5 @@
 // Blocs GLSL communs a tous les materiaux
-import { DETAIL } from './detail.js?v=8e786680';
+import { DETAIL } from './detail.js?v=f6fc1d74';
 export const FRAME_FIELDS = [['uVP', 16], ['uView', 16], ['uProj', 16], ['uInvVP', 16], ['uShM', 32], ['uCam', 4], ['uKeyDir', 4], ['uKeyCol', 4], ['uSunDir', 4], ['uFog', 4], ['uMist', 4], ['uWorld', 4], ['uWorld2', 4], ['uWind', 4], ['uScan', 4], ['uShP', 4], ['uLamp', 4], ['uMisc', 4], ['uLake', 4], ['uBig', 4], ['uBigB', 4], ['uPL', 48]];
 export const FRAME = `
 layout(std140) uniform Frame{

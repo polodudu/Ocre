@@ -1,11 +1,11 @@
 // Batiments, epaves, rover, objets : dessin, animation, construction, niveaux de detail
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, mips, free } from './gl.js?v=8e786680';
-import { COMMON, SHADOWS, FRAME } from './glsl.js?v=8e786680';
-import { M, loadModels, plainVao, VIN } from './models.js?v=8e786680';
-import { image } from './data.js?v=8e786680';
-import { upload } from './terrain.js?v=8e786680';
-import { mat, mul, ident, trs, ballIn, clamp, smooth } from './math.js?v=8e786680';
-export const FILES = { 'data/batiments.png': 3183252, 'tex/bati_c.jpg': 400199, 'tex/bati_n.jpg': 906037, 'tex/bati_r.jpg': 89505 };
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, mips, free } from './gl.js?v=f6fc1d74';
+import { COMMON, SHADOWS, FRAME } from './glsl.js?v=f6fc1d74';
+import { M, loadModels, plainVao, VIN } from './models.js?v=f6fc1d74';
+import { image } from './data.js?v=f6fc1d74';
+import { upload } from './terrain.js?v=f6fc1d74';
+import { mat, mul, ident, trs, ballIn, clamp, smooth } from './math.js?v=f6fc1d74';
+export const FILES = { 'data/batiments.png': 3205529, 'tex/bati_c.jpg': 400199, 'tex/bati_n.jpg': 906037, 'tex/bati_r.jpg': 89505 };
 export const KIT = {}; // nom -> {parts, r, h}
 const LC = [[0, 0, 0], [1, .72, .42], [.25, .85, 1], [1, .05, .03], [1, .42, .06], [.18, 1, .28], [.30, .52, 1], [1, .22, .03]];
 export const FS = COMMON + SHADOWS + `in vec3 vW,vN,vL;in vec2 vU;flat in float vM,vE;in float vA;layout(location=0) out vec4 oC;uniform sampler2DArray tM0,tM1,tSolC;uniform vec3 uTint[16];uniform vec4 uB;uniform vec4 uP;uniform vec4 uGh;uniform vec3 uLC[8];uniform vec2 uYr;

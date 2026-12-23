@@ -1,8 +1,8 @@
 // Bataille en 3D : fait avancer le calcul, place troupes et vaisseaux, tirs, chutes, explosions. Et la garnison en temps de paix.
-import { gl, Prog, vao, buffer } from './gl.js?v=8e786680';
-import { COMMON } from './glsl.js?v=8e786680';
-import { Bataille, DT, U } from './combat.js?v=8e786680';
-import { clamp, lerp, smooth, TAU } from './math.js?v=8e786680';
+import { gl, Prog, vao, buffer } from './gl.js?v=f6fc1d74';
+import { COMMON } from './glsl.js?v=f6fc1d74';
+import { Bataille, DT, U } from './combat.js?v=f6fc1d74';
+import { clamp, lerp, smooth, TAU } from './math.js?v=f6fc1d74';
 const FORM = [[0, 0], [1, -.9], [-1, -.75], [.15, -1.9]], ESP = { commando: 1.5, traqueur: 2.4, colosse: 5.5, barge: 27, chasseur: 13, bombardier: 40, cargo: 150, recup: 180, croiseur: 230, spectre: 170, cuirasse: 560, arche: 1200 }, MX = { commando: 4, traqueur: 4, colosse: 2, barge: 2, chasseur: 3, bombardier: 3, cargo: 2, recup: 1, croiseur: 2, spectre: 1, cuirasse: 2, arche: 1, titan: 1, leviathan: 1 }, PAS = { commando: 2.35, traqueur: 1.9, colosse: 1.05 };
 // densite choisie dans les reglages : unites montrees par groupe, tirs visibles en meme temps, part des fumees, recul des vaisseaux en surnombre
 // et nombre de groupes presents a la fois dans le ciel pour chaque camp : les autres attendent, et surgissent en renfort quand une place se libere
@@ -92,10 +92,7 @@ export class Garnison {
     this.nid.push([sp.x, sp.z, 7, sp.y + .62]); for (const R of [27, 41, 56]) for (let i = 0; i < 12 && this.nid.length < 9; i++) { const a = sp.ry + i / 12 * TAU, x = sp.x + Math.sin(a) * R, z = sp.z + Math.cos(a) * R; if (libre(x, z, 9)) this.nid.push([x, z, 9, null]); }
   }
   dessine(un, dt, cam) { // seulement autour du joueur
-    const S = this.S; if (!S) return; this.t += dt; const u = S.u, C = this.C, t = this.t, near = Math.hypot(cam[0] - C[0], cam[2] - C[1]); const gy = this.o.gy, O = this.obs; let ex = 0, ez = 0; const ec = (x, z, r) => { for (let k = 0; k < 2; k++) for (let i = 0; i < O.length; i++) { const o = O[i], a = x - o[0], b = z - o[1], R = o[2] + r, e = a * a + b * b; if (e < R * R) { const q = Math.sqrt(e) || 1; x = o[0] + a / q * R; z = o[1] + b / q * R; } } ex = x; ez = z; };
-    if (near < 460) { for (let i = 0; i < Math.min(12, u.traqueur || 0); i++) { const R = 34 + (i * 37 % 60), w = (i % 2 ? 1 : -1) * 1.7 / R, a = i * 2.39 + t * w, b = a + w * .25; ec(C[0] + Math.cos(a) * R, C[1] + Math.sin(a) * R, 1.4); const x = ex, z = ez; ec(C[0] + Math.cos(b) * R, C[1] + Math.sin(b) * R, 1.4); un.add('traqueur', x, gy(x, z), z, Math.atan2(ex - x, ez - z), t * 5.2 + i, .55); }
-      const A = this.ar, n = Math.min(12, u.commando || 0); if (A) for (let i = 0; i < n; i++) { const c = Math.cos(A.ry), s = Math.sin(A.ry), l = [(i % 6 - 2.5) * 1.9, 11 + Math.floor(i / 6) * 2.2], x = A.x + c * l[0] + s * l[1], z = A.z - s * l[0] + c * l[1]; un.add('commando', x, gy(x, z), z, A.ry + Math.sin(t * .2 + i * 2) * .25, i, 0); }
-      for (let i = 0; i < Math.min(5, u.colosse || 0); i++) { const a = i * 1.256 + .5; ec(C[0] + Math.cos(a) * 66, C[1] + Math.sin(a) * 66, 3); un.add('colosse', ex, gy(ex, ez), ez, Math.PI / 2 - a + Math.sin(t * .11 + i) * .5, 0, 0); } }
+    const S = this.S; if (!S) return; this.t += dt; const u = S.u, C = this.C, t = this.t, near = Math.hypot(cam[0] - C[0], cam[2] - C[1]); const gy = this.o.gy; // les troupes attendent dans l'arsenal : rien a dessiner tant qu'on ne se bat pas
     const hid = this.cache || {}; if (this.sp && near < 1400) { let j = 0; const put = (k, h, m) => { for (let i = 0; i < Math.min(m, (u[k] || 0) - (hid[k] || 0)) && j < this.nid.length; i++, j++) { const q = this.nid[j]; un.add(k, q[0], (q[3] === null ? gy(q[0], q[1]) : q[3]) + h, q[1], this.sp.ry + (q[3] === null ? .6 : 0), 0, 0, 0, 0, ECH[k] || 1); } }; put('chasseur', 1.2, 4); put('barge', 4.7, 4); put('bombardier', 4.6, 2); put('sonde', 1.6, 1); }
     this.g = null; for (const k of GRANDS) for (let i = 0; i < Math.min(GMAX[k], (u[k] || 0) - (hid[k] || 0)); i++) { const p = this.place(k, i), m = U[k].m; un.add(k, p[0], p[1] + Math.sin(t * .22 + i * 2) * 2.2, p[2], p[3], Math.sin(t * .17 + i) * .012, 0); if (!this.g || m > this.g.m) this.g = { x: p[0], y: p[1], z: p[2], ry: p[3], m }; }
   }

@@ -1,9 +1,9 @@
 // Vue orbitale (la planete entiere) et carte du terrain, dessinees par la carte graphique
-import { gl, Prog, FSV, target, bind } from './gl.js?v=8e786680';
-import { COMMON } from './glsl.js?v=8e786680';
-import { clamp, lerp, smooth, norm, mix3, TAU } from './math.js?v=8e786680';
-import { LAT, DEC } from './env.js?v=8e786680';
-import { SANS } from './monde.js?v=8e786680';
+import { gl, Prog, FSV, target, bind } from './gl.js?v=f6fc1d74';
+import { COMMON } from './glsl.js?v=f6fc1d74';
+import { clamp, lerp, smooth, norm, mix3, TAU } from './math.js?v=f6fc1d74';
+import { LAT, DEC } from './env.js?v=f6fc1d74';
+import { SANS } from './monde.js?v=f6fc1d74';
 export class Views {
   pal = SANS; du = [.80, .46, .24];
   programs() {

@@ -1,5 +1,5 @@
 // Tous les sons sont fabriques en direct, aucun fichier audio
-import { clamp, lerp, smooth } from './math.js?v=8e786680';
+import { clamp, lerp, smooth } from './math.js?v=f6fc1d74';
 export class Sound {
   constructor() { this.on = 1; this.mus = 1; this.c = null; this.v = {}; }
   start() {

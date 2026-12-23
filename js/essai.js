@@ -1,9 +1,9 @@
 // Monde d'essai : une partie a part, ou tout est construit, gratuit et rapide. Rien n'y est enregistre.
-import { START, DEP, POI, B, BR, NIV, OB, OB2 } from './content.js?v=8e786680';
-import { fresh } from './game.js?v=8e786680';
-import { SITES } from './vie.js?v=8e786680';
-import { lunes, ORB } from './monde.js?v=8e786680';
-import { clamp, lerp } from './math.js?v=8e786680';
+import { START, DEP, POI, B, BR, NIV, OB, OB2 } from './content.js?v=f6fc1d74';
+import { fresh } from './game.js?v=f6fc1d74';
+import { SITES } from './vie.js?v=f6fc1d74';
+import { lunes, ORB } from './monde.js?v=f6fc1d74';
+import { clamp, lerp } from './math.js?v=f6fc1d74';
 const PLAN = 'foreuse,-34,462,d0 foreuse,-300,250,d1 silice,-224,478,d7 silice,70,262,d8 glace,-214,318,d14 serre,-150,500 serre,-52,520 atelier,-165,455 labo,-165,410 arsenal,-205,440 spatioport,-150,560 quartiers,-250,470 quartiers,-262,500 ecran,-128,455 hangar,-60,415 hangar,-54,440 relais,-100,480 chauffe,-75,365 chauffe,-52,350 atmos,-190,365 atmos,-225,370 lanceur,-130,330 algues,-40,385 algues,-18,400 bouclier,-20,340 fusion,-245,410 fusion,-275,430 solaire,-85,455 solaire,-70,480 solaire,-86,500 solaire,-60,496 solaire,-98,512 solaire,-74,520 solaire,-110,530 solaire,-88,540 tourelle,-20,440 tourelle,-87,470 tourelle,-140,520 tourelle,-205,476 tourelle,-220,400 tourelle,-176,335 tourelle,-100,320 tourelle,-35,364'.split(' ').map(s => { const [k, x, z, on] = s.split(','); return { k, x: +x, z: +z, on }; });
 export const niveau = (k, n) => Math.min(n, B[k].max || 20, k === 'tourelle' || k === 'ecran' ? Math.ceil(n * .62) : 20);
 export const NIVEAUX = [1, 4, 8, 12];
