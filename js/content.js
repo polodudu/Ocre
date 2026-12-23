@@ -71,8 +71,9 @@ export const OUVRE = {
   fusion: { en: 4 }, bouclier: { en: 6, cl: 6 }, laser: { ex: 2 }, cargo: { ex: 3, pr: 2 }, recup: { ex: 5, pr: 4 },
   atelier: { ro: 1 }, rover: { ro: 2 }, colosse: { ro: 3, ar: 3 }, lanceur: { cl: 1 }, algues: { cl: 2 }, serre: { cl: 3 },
   relais: { xp: 1 }, sonde: { xp: 2 }, exped: { xp: 3, pr: 2 }, spatioport: { pr: 1 }, barge: { pr: 2 }, chasseur: { pr: 3, ar: 2 }, croiseur: { pr: 5, ar: 4 }, cuirasse: { pr: 7, ar: 6 }, arche: { pr: 8, de: 6 },
-  arsenal: { ar: 1 }, tourelle: { ar: 2 }, bombardier: { ar: 4, pr: 3 }, titan: { ar: 9, pr: 9, en: 9 }, ecran: { de: 3, en: 3 }, spectre: { de: 5, pr: 5 }, quartiers: { pe: 1 }, commando: { pe: 2, ar: 2 } };
-export const DIVERS = { laser: { n: 'Laser de minage', d: 'Ton laser extrait deux fois plus vite.', i: 'laser' }, rover: { n: "Rover d'exploration", d: 'Six roues, une cabine, et la planète devient petite.', i: 'drive' }, exped: { n: 'Expéditions lunaires', d: 'Envoie des équipes explorer tes lunes.', i: 'moon' } };
+  arsenal: { ar: 1 }, tourelle: { ar: 2 }, bombardier: { ar: 4, pr: 3 }, titan: { ar: 9, pr: 9, en: 9 }, ecran: { de: 3, en: 3 }, spectre: { de: 5, pr: 5 }, quartiers: { pe: 1 }, commando: { pe: 2, ar: 2 }, berceaux: { pe: 3 }, ecole: { pe: 5, en: 3 }, symbiose: { pe: 8, cl: 6 } };
+export const DIVERS = { laser: { n: 'Laser de minage', d: 'Ton laser extrait deux fois plus vite.', i: 'laser' }, rover: { n: "Rover d'exploration", d: 'Six roues, une cabine, et la planète devient petite.', i: 'drive' }, exped: { n: 'Expéditions lunaires', d: 'Envoie des équipes explorer tes lunes.', i: 'moon' },
+  berceaux: { n: 'Berceaux chauffés', d: 'Les naissances vont 60 % plus vite.', i: 'coeur' }, ecole: { n: 'Écoles', d: 'Chaque habitant au travail compte 30 % de plus.', i: 'read' }, symbiose: { n: 'Symbiose', d: 'Tes habitants terraforment avec toi : 1 % plus vite tous les quatre habitants, jusqu\'à 60 %.', i: 'climat' } };
 // directives : [texte, detail, test(S,api), recompense]
 export const OB = [
   ['Ramasse les 3 caisses de survie', 'Elles sont tombées autour du module. Suis les repères orange.', (s, a) => a.found('k') / 3, { fe: 60, si: 40 }],
@@ -101,13 +102,24 @@ export const OB = [
   ['Érige le bouclier magnétique', 'Recherche : Énergie et Climat, niveau 6. Regarde le ciel la nuit suivante.', (s, a) => a.has('bouclier'), { da: 60 }],
   ['Rends la planète respirable', 'Pression, température et oxygène au-dessus de 90 %.', s => Math.min(s.g.p, s.g.t, s.g.o) / .9, {}],
   ['Retire ton casque', '', s => +(!!s.free), {}]];
+// troisieme piste : la colonie. le dernier champ : 1 montre le nid
+export const OB3 = [
+  ['Trouve ce qui dort', "Ton scanner capte un battement très lent, dans une clairière au nord de la base.", s => +!!s.f.nid, { da: 10 }, 1],
+  ['Prépare leur réveil', "Il leur faut 15 % d'eau, un sol dégelé et des quartiers pour les loger. Recherche : Peuple, niveau 1.", (s, a) => (Math.min(1, s.g.w / .15) + Math.min(1, s.g.t / .33) + a.has('quartiers')) / 3, { da: 15, fe: 800 }],
+  ['Réveille-les', 'Retourne à la clairière et touche Réveiller.', s => +!!s.co, { gl: 500 }, 1],
+  ['Salue un habitant', "Approche-toi de l'un d'eux et touche Saluer.", s => +((s.n.sal || 0) > 0), { da: 10 }],
+  ['Atteins 15 habitants', "Menu, Colonie. Ils se multiplient s'ils ont un toit, à manger et de l'énergie.", s => (s.co ? s.co.n : 0) / 15, { fe: 1500, si: 1000 }],
+  ['Fais tourner la base avec eux', 'Menu, Colonie : mets 12 habitants au travail.', s => (s.co ? Object.values(s.co.j).reduce((x, y) => x + y, 0) : 0) / 12, { da: 25 }],
+  ['Deviens un village', '40 habitants. Améliore les quartiers et les serres.', s => (s.co ? s.co.n : 0) / 40, { fe: 4000, si: 3000, gl: 1000 }],
+  ['Équipe 10 commandos', "Dans Armée. Chacun est un habitant de moins au travail, mais il se bat mieux qu'un robot.", s => tot(s, 'commando') / 10, { da: 40 }],
+  ['Deviens une cité', '150 habitants, tous logés et nourris.', s => (s.co ? s.co.n : 0) / 150, { da: 120, fe: 30000, si: 20000 }]];
 // seconde piste : [texte, detail, test, recompense, famille ou lieu a montrer]
 const an = (s, f) => Object.keys(s.sp).filter(k => s.sp[k] === 2 && (!f || k[0] === f)).length;
 const tot = (s, k) => (s.u[k] || 0) + s.fl.reduce((a, f) => a + (f.u[k] || 0), 0);
 export const OB2 = [
   ['Prélève un échantillon', 'Ton module a largué des balises de prélèvement. Approche, puis maintiens Prélever.', s => +(Object.keys(s.sp).length > 0), { da: 6 }, 'r'],
   ['Analyse-le au laboratoire', "L'analyse démarre toute seule dès que le laboratoire est libre.", s => an(s), { da: 6, si: 200 }],
-  ['Comprends les roches', 'Analyse 3 roches : tes mines produiront 10 % de plus. La liste est dans Vie.', s => an(s, 'r') / 3, { da: 15, fe: 600 }, 'r'],
+  ['Comprends les roches', 'Analyse 3 roches : tes mines produiront 10 % de plus. La liste est dans Menu, Analyses.', s => an(s, 'r') / 3, { da: 15, fe: 600 }, 'r'],
   ['Construis un arsenal', "Des machines de guerre rôdent encore dans ce système. Mieux vaut avoir les tiennes. Recherche : Armement, niveau 1.", (s, a) => a.has('arsenal'), { fe: 600, si: 300 }],
   ['Fabrique 4 traqueurs', "Dans Armée. Ils attendent dans l'arsenal et sortent seuls quand on attaque ta base.", s => tot(s, 'traqueur') / 4, { fe: 500, si: 300 }],
   ['Installe une tourelle', 'Recherche : Armement, niveau 2. À moins de 240 m du module, pour protéger le cœur de la base.', (s, a) => a.has('tourelle'), { fe: 700, gl: 150 }],
@@ -116,8 +128,8 @@ export const OB2 = [
   ['Pille un avant-poste', "Ouvre Système, choisis Kestrel, espionne-le puis attaque avec 6 traqueurs ou plus.", s => +((s.n.vic || 0) > 0), { fe: 1500, si: 1000, da: 15 }],
   ['Envoie une équipe sur une lune', 'Recherche : Exploration, niveau 3. Puis dans Armée, section Lunes : une barge et quelques traqueurs suffisent.', s => +((s.n.exp || 0) > 0 || s.fl.some(f => f.m === 'exp')), { da: 20, gl: 800 }],
   ['Repousse un raid', "Les Orphelins viendront. Ton laser aide la défense si tu es sur place.", s => +((s.n.def || 0) > 0), { fe: 1500, si: 1000, da: 15 }],
-  ['Fais venir des habitants', 'Construis des quartiers. Il faut Peuple niveau 1 et 12 % d\'habitabilité.', (s, a) => a.has('quartiers'), { fe: 1200, gl: 600 }],
-  ['Forme 6 commandos', 'Ils tirent plus loin que les traqueurs, et aussi sur les barges. Recherche : Peuple et Armement, niveau 2.', s => tot(s, 'commando') / 6, { fe: 1200, si: 900 }],
+  ['Construis des quartiers', 'De la place pour des équipages, et pour un peuple. Il faut Peuple niveau 1 et 12 % d\'habitabilité.', (s, a) => a.has('quartiers'), { fe: 1200, gl: 600 }],
+  ['Équipe 6 commandos', 'Des habitants volontaires : ils tirent plus loin que les traqueurs, et aussi sur les barges. Recherche : Peuple et Armement, niveau 2.', s => tot(s, 'commando') / 6, { fe: 1200, si: 900 }],
   ['Fabrique 2 chasseurs', 'Ils ouvrent le ciel aux barges. Recherche : Propulsion 3, Armement 2.', s => tot(s, 'chasseur') / 2, { fe: 2000, si: 1400, gl: 500 }],
   ['Analyse une plante', "Les premiers lichens apparaissent quand la vie atteint 5 %.", s => an(s, 'f'), { da: 25 }, 'f'],
   ['Fabrique un colosse', 'Recherche : Robotique et Armement, niveau 3.', s => tot(s, 'colosse'), { fe: 3000, si: 2200 }],

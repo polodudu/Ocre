@@ -1,5 +1,5 @@
 // Batailles : calcul a pas fixe et graine connue. Le meme calcul sert au resultat instantane et a la scene en 3D.
-import { rng } from './math.js?v=f6fc1d74';
+import { rng } from './math.js?v=84cfc7ae';
 // place : dans une barge ou a l'arsenal ; quai : au spatioport ; w et alt : distance et altitude de combat ; m : longueur en metres
 export const U = {
   commando: { n: 'Commando', nn: 'Commandos', cl: 'sol', hum: 1, hp: 92, dps: 8.5, rg: 58, ra: 90, sp: 6, cad: .5, c: { fe: 90, si: 70, gl: 60 }, t: 26, place: 1, d: 'Un de tes habitants dans une armure de combat. Précis, il défend la base, part à l\'assaut et tire aussi sur les barges.' },

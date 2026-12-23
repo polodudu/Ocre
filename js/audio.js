@@ -1,5 +1,5 @@
 // Tous les sons sont fabriques en direct, aucun fichier audio
-import { clamp, lerp, smooth } from './math.js?v=f6fc1d74';
+import { clamp, lerp, smooth } from './math.js?v=84cfc7ae';
 export class Sound {
   constructor() { this.on = 1; this.mus = 1; this.c = null; this.v = {}; }
   start() {
@@ -48,6 +48,9 @@ export class Sound {
   braam(g, w, f = 41) { const c = this.c, t = c.currentTime + w, F = c.createBiquadFilter(), a = c.createGain(); F.type = 'lowpass'; F.frequency.setValueAtTime(90, t); F.frequency.linearRampToValueAtTime(620, t + .35); F.frequency.exponentialRampToValueAtTime(80, t + 4.2); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .12); a.gain.setValueAtTime(g, t + 1.1); a.gain.exponentialRampToValueAtTime(.0001, t + 4.6); F.connect(a); a.connect(this.m); a.connect(this.rv); for (const [k, d] of [[1, -7], [1, 6], [1.5, 3], [2, -4], [.5, 0]]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * k * 1.03, t); o.frequency.exponentialRampToValueAtTime(f * k, t + .5); o.detune.value = d; o.connect(F); o.start(t); o.stop(t + 4.8); } }
   saut(m, d) { const c = this.c; if (!c || !this.on) return; const t = c.currentTime; if (t < (this.ts || 0)) return; this.ts = t + .3; const g = Math.min(1, .3 + m / 900) / (1 + d / 2600), w = Math.min(1.3, d / 1500); this.hiss(w, 3.4, 260, 1.1 * g, 'lowpass', .6, 34); this.hiss(w, 1.1, 2400, .5 * g, 'bandpass', .6, 300); this.tone(58, w, 3.2, .42 * g, 'sine', 19); if (m > 400) this.braam(.20 * g, w + .1, m > 1200 ? 34 : 41); }
   rayon(d) { const c = this.c; if (!c || !this.on) return; const g = 1 / (1 + d / 900), w = Math.min(.5, d / 1500); this.tone(2400, 0, .9, .16 * g, 'sawtooth', 90); this.tone(1210, 0, 1.1, .10 * g, 'square', 60); this.hiss(0, 1.9, 5200, .42 * g, 'bandpass', .8, 340); this.hiss(w, 3.2, 340, 1.2 * g, 'lowpass', .5, 30); this.tone(64, w, 2.6, .5 * g, 'sine', 20); }
+  voix(e, s = Math.random()) { // la langue de chaque peuple : sifflements, bulles ou grondements
+    const n = 3 + Math.floor(s * 3); for (let i = 0; i < n; i++) { const r = Math.random(), t = i * (e === 'grav' ? .34 : e === 'naut' ? .13 : .17) + r * .05; if (e === 'echa') { const f = 820 + 760 * r; this.tone(f, t, .22, .075, 'sine', f * (r < .5 ? 1.35 : .74), 1); this.tone(f * 2.01, t, .14, .018, 'sine', f * 2.6, 1); } else if (e === 'naut') { const f = 170 + 210 * r; this.tone(f, t, .15, .11, 'sine', f * (2 + r), 1); this.tone(f * 1.5, t + .03, .09, .035, 'triangle', f * 3.6); } else { const f = 62 + 34 * r; this.tone(f, t, .46, .16, 'triangle', f * .82); this.tone(f * 2.02, t, .38, .045, 'sawtooth', f * 1.7); this.hiss(t, .3, 240, .16, 'lowpass', .7, 120); } }
+  }
   play(k, x) {
     switch (k) {
       case 'tap': this.tone(620, 0, .07, .09, 'triangle'); break; case 'no': this.tone(190, 0, .16, .10, 'square', 140); break;

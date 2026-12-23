@@ -1,10 +1,10 @@
 // Batiments, epaves, rover, objets : dessin, animation, construction, niveaux de detail
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, mips, free } from './gl.js?v=f6fc1d74';
-import { COMMON, SHADOWS, FRAME } from './glsl.js?v=f6fc1d74';
-import { M, loadModels, plainVao, VIN } from './models.js?v=f6fc1d74';
-import { image } from './data.js?v=f6fc1d74';
-import { upload } from './terrain.js?v=f6fc1d74';
-import { mat, mul, ident, trs, ballIn, clamp, smooth } from './math.js?v=f6fc1d74';
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, mips, free } from './gl.js?v=84cfc7ae';
+import { COMMON, SHADOWS, FRAME } from './glsl.js?v=84cfc7ae';
+import { M, loadModels, plainVao, VIN } from './models.js?v=84cfc7ae';
+import { image } from './data.js?v=84cfc7ae';
+import { upload } from './terrain.js?v=84cfc7ae';
+import { mat, mul, ident, trs, ballIn, clamp, smooth } from './math.js?v=84cfc7ae';
 export const FILES = { 'data/batiments.png': 3205529, 'tex/bati_c.jpg': 400199, 'tex/bati_n.jpg': 906037, 'tex/bati_r.jpg': 89505 };
 export const KIT = {}; // nom -> {parts, r, h}
 const LC = [[0, 0, 0], [1, .72, .42], [.25, .85, 1], [1, .05, .03], [1, .42, .06], [.18, 1, .28], [.30, .52, 1], [1, .22, .03]];

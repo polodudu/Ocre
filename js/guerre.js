@@ -1,8 +1,8 @@
 // Armee : troupes, vaisseaux, flottes, avant-postes des Orphelins, raids, pillage et reparations
-import { S, VITE, ev, hooks, totals, pay, can, best, has, mod, hab, dirty, cost, dur, busy, slots, manque, dit, PLUS, niv } from './game.js?v=f6fc1d74';
-import { B, START, RES } from './content.js?v=f6fc1d74';
-import { U, TROUPES, NAVIRES, resoudre, ecranHp, pwr } from './combat.js?v=f6fc1d74';
-import { rng, clamp } from './math.js?v=f6fc1d74';
+import { S, VITE, ev, hooks, totals, pay, can, best, has, mod, hab, dirty, cost, dur, busy, slots, manque, dit, PLUS, niv } from './game.js?v=84cfc7ae';
+import { B, START, RES } from './content.js?v=84cfc7ae';
+import { U, TROUPES, NAVIRES, resoudre, ecranHp, pwr } from './combat.js?v=84cfc7ae';
+import { rng, clamp } from './math.js?v=84cfc7ae';
 export const BASE_R = 62; // rayon de la base defendue, autour du module
 const G3 = ['fe', 'si', 'gl']; PLUS.push(() => ({ pop: Math.pow(1.1, niv('pe')) }));
 // ---------------------------------------------------------------- effectifs
@@ -10,10 +10,10 @@ export const enVol = k => S.fl.reduce((a, f) => a + (f.u[k] || 0), 0), enFile = 
 export const total = k => (S.u[k] || 0) + enVol(k) + enFile(k);
 export const capT = lv => lv > 0 ? Math.round(12 * Math.pow(lv, 1.35)) : 0, capQ = lv => lv > 0 ? Math.round(8 * Math.pow(lv, 1.35)) : 0;
 export const popMax = () => Math.floor(S.b.reduce((a, b) => a + (b.k === 'quartiers' && b.lv && !b.dmg ? 9 * Math.pow(b.lv, 1.3) : 0), 0) * (.5 + 1.5 * hab()) * mod('pop'));
-export const places = () => ({ t: [TROUPES.reduce((a, k) => a + total(k) * U[k].place, 0), VITE.on ? 400 : capT(best('arsenal'))], q: [NAVIRES.reduce((a, k) => a + total(k) * U[k].quai, 0), VITE.on ? 600 : capQ(best('spatioport'))], p: [total('commando'), VITE.on ? 200 : popMax()] });
+export const places = () => ({ t: [TROUPES.reduce((a, k) => a + total(k) * U[k].place, 0), VITE.on ? 400 : capT(best('arsenal'))], q: [NAVIRES.reduce((a, k) => a + total(k) * U[k].quai, 0), VITE.on ? 600 : capQ(best('spatioport'))], p: [total('commando'), VITE.on ? 200 : S.co ? Math.floor(S.co.n * .6) : popMax()] });
 export const bat = k => TROUPES.includes(k) ? 'arsenal' : 'spatioport';
 export const udur = k => VITE.on ? .8 : U[k].t / (1 + .30 * Math.max(0, best(bat(k)) - 1));
-export function bloque(k) { const b = bat(k); if (U[k].nmax && total(k) >= U[k].nmax) return 'Tu as déjà le tien'; if (VITE.on) return ''; const m = manque(k); if (m.length) return 'Recherche : ' + dit(m); if (!has(b)) return `Il faut : ${B[b].n.toLowerCase()}`; if (k === 'commando' && !has('quartiers')) return 'Il faut des quartiers pour les loger'; return ''; }
+export function bloque(k) { const b = bat(k); if (U[k].nmax && total(k) >= U[k].nmax) return 'Tu as déjà le tien'; if (VITE.on) return ''; const m = manque(k); if (m.length) return 'Recherche : ' + dit(m); if (!has(b)) return `Il faut : ${B[b].n.toLowerCase()}`; if (k === 'commando' && !has('quartiers')) return 'Il faut des quartiers pour les loger'; if (k === 'commando' && !S.co && !total(k)) return 'Il faut des habitants : réveille ceux qui dorment dans la clairière'; return ''; }
 export function maxi(k) { // combien on peut en lancer maintenant
   if (bloque(k)) return 0; const p = places(), c = U[k].c; let n = 999; for (const r in c) n = Math.min(n, Math.floor(S.res[r] / c[r] + 1e-6)); n = Math.min(n, TROUPES.includes(k) ? Math.floor((p.t[1] - p.t[0]) / U[k].place) : Math.floor((p.q[1] - p.q[0]) / U[k].quai)); if (k === 'commando') n = Math.min(n, p.p[1] - p.p[0]); if (U[k].nmax) n = Math.min(n, U[k].nmax - total(k)); return Math.max(0, n);
 }

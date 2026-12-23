@@ -1,8 +1,8 @@
 // Jeu en ligne : un systeme partage par un lien, sans compte (Firebase Realtime Database, par REST et EventSource)
-import { S, ev, mod, stage, TURN } from './game.js?v=f6fc1d74';
-import * as Wr from './guerre.js?v=f6fc1d74';
-import { resoudre } from './combat.js?v=f6fc1d74';
-import * as cfg0 from './config.js?v=f6fc1d74';
+import { S, ev, mod, stage, TURN } from './game.js?v=84cfc7ae';
+import * as Wr from './guerre.js?v=84cfc7ae';
+import { resoudre } from './combat.js?v=84cfc7ae';
+import * as cfg0 from './config.js?v=84cfc7ae';
 export const BASE = () => window.OCRE_BASE || cfg0.BASE, SITE = () => cfg0.SITE || location.origin + location.pathname;
 export const SITEOK = !!cfg0.SITE, AMISOK = !!(cfg0.SITE && cfg0.AMIS);
 const AL = 'abcdefghjkmnpqrstuvwxyz23456789', code = n => { let s = ''; for (const v of crypto.getRandomValues(new Uint8Array(n))) s += AL[v % AL.length]; return s; };
@@ -24,8 +24,8 @@ export function flux() {
 export function couper() { clearTimeout(tFlux); if (es) es.close(); es = null; R.ok = 0; }
 // ---------------------------------------------------------------- ce que je montre aux autres
 export const debutant = () => S.lg && now() - S.lg.d < 7200e3 && !S.n.agr ? 1 : 0;
-const carte = on => ({ j: S.lg.j, n: S.name, pl: S.pl, g: ['p', 't', 'w', 'o', 'v'].map(k => +S.g[k].toFixed(3)), pu: Wr.puissance(), pr: Wr.production(), et: stage(), rp: S.pr || 0, pv: debutant(), nb: S.b.filter(b => b.lv).length, on: on ? 1 : 0, t: { '.sv': 'timestamp' } });
-const photo = () => JSON.stringify({ v: 1, b: S.b.filter(b => b.lv).map(b => [b.k, b.x, b.z, +(b.ry || 0).toFixed(2), b.lv, b.dmg ? 1 : 0, b.on || 0, b.id]), u: S.u, q: { armes: S.q.armes || 0, blindage: S.q.blindage || 0, soute: S.q.soute || 0 }, m: { ecr: mod('ecr'), rob: mod('rob'), hum: mod('hum'), arme: mod('arme') }, r: [S.res.fe, S.res.si, S.res.gl].map(Math.floor), ab: Math.round(Wr.abri()), mir: S.n.mir || 0, f: S.f, tz: S.tz, pl: S.pl, g: S.g, n: S.name, t: now() });
+const carte = on => ({ j: S.lg.j, n: S.name, pl: S.pl, g: ['p', 't', 'w', 'o', 'v'].map(k => +S.g[k].toFixed(3)), pu: Wr.puissance(), pr: Wr.production(), et: stage(), rp: S.pr || 0, pv: debutant(), nb: S.b.filter(b => b.lv).length, hb: S.co ? Math.floor(S.co.n) : 0, on: on ? 1 : 0, t: { '.sv': 'timestamp' } });
+const photo = () => JSON.stringify({ v: 1, b: S.b.filter(b => b.lv).map(b => [b.k, b.x, b.z, +(b.ry || 0).toFixed(2), b.lv, b.dmg ? 1 : 0, b.on || 0, b.id]), u: S.u, q: { armes: S.q.armes || 0, blindage: S.q.blindage || 0, soute: S.q.soute || 0 }, m: { ecr: mod('ecr'), rob: mod('rob'), hum: mod('hum'), arme: mod('arme') }, r: [S.res.fe, S.res.si, S.res.gl].map(Math.floor), ab: Math.round(Wr.abri()), mir: S.n.mir || 0, co: S.co ? { n: Math.floor(S.co.n), so: S.co.so || 0, lv: S.co.lv || 0, j: S.co.j } : null, f: S.f, tz: S.tz, pl: S.pl, g: S.g, n: S.name, t: now() });
 const net = (k, v) => (k === 'o' && v && typeof v === 'object') || (k === 'y' && typeof v === 'number') ? undefined : v; // sans les objets 3D
 let tC = 0, tP = 0, sale = 1; export const change = () => { sale = 1; };
 export function dire(on = 1, vite = 0) { // carte, et photo de la base si elle a change
@@ -51,14 +51,14 @@ const phase = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(
 // place de chaque voisin sur son orbite : la sienne si elle est libre, sinon la plus proche sans chevauchement
 const placer = (L, FX) => { const P = [[S.pl.o, 0], ...Wr.POSTES.map(p => [p.o, FX[p.id]])]; for (const b of [...L].sort((x, y) => (x.id < y.id ? -1 : 1))) { let best = b.f, bs = -1e9; for (let i = -7; i <= 7; i++) { const f = i * .115, d = Math.min(1, ...P.map(q => Math.hypot((q[0] - b.o) * 82, (q[1] - f) * 148) / 92)), s = d * 6 - Math.abs(f - b.f); if (s > bs) { bs = s; best = f; } } b.f = best; P.push([b.o, best]); } return L; };
 export const planetes = (FX = {}) => { const f0 = phase(moi() || 'moi'); return placer(amis().map(a => ({ id: a.id, k: 'ami', n: a.n, j: a.j, o: a.pl.o, pl: a.pl, g: { p: a.g[0], t: a.g[1], w: a.g[2], o: a.g[3], v: a.g[4] }, f: Math.max(-.8, Math.min(.8, phase(a.id) - f0)), s: a.j, on: enLigne(a.id), r: 20, c: a })), FX); };
-export const classement = k => { const v = { pr: c => c.pr, pu: c => c.pu, vie: c => c.g.reduce((x, y) => x + y, 0) / 5 }[k], m = moi(), me = m ? { id: m, moi: 1, j: S.lg.j, n: S.name, pl: S.pl, g: ['p', 't', 'w', 'o', 'v'].map(q => S.g[q]), pr: Wr.production(), pu: Wr.puissance(), on: 1 } : null; return [...amis(), ...(me ? [me] : [])].map(c => ({ ...c, val: v(c) || 0 })).sort((a, b) => b.val - a.val); };
+export const classement = k => { const v = { pr: c => c.pr, pu: c => c.pu, vie: c => c.g.reduce((x, y) => x + y, 0) / 5, hb: c => c.hb || 0 }[k], m = moi(), me = m ? { id: m, moi: 1, j: S.lg.j, n: S.name, pl: S.pl, g: ['p', 't', 'w', 'o', 'v'].map(q => S.g[q]), pr: Wr.production(), pu: Wr.puissance(), hb: S.co ? Math.floor(S.co.n) : 0, on: 1 } : null; return [...amis(), ...(me ? [me] : [])].map(c => ({ ...c, val: v(c) || 0 })).sort((a, b) => b.val - a.val); };
 export const refus = c => c.rp > now() ? { rp: c.rp - now() } : c.pv ? { pv: 1 } : null;
 export const espion = id => { const e = (S.es || {})[id]; return e && now() - e.t < 3 * 3600e3 ? e : null; };
 const monde = p => ({ b: p.b.map(a => ({ k: a[0], x: a[1], z: a[2], ry: a[3], lv: a[4], dmg: a[5], on: a[6] || undefined, id: a[7], end: 0 })), u: p.u, q: p.q });
 const contre = (p, att, sd, dr) => Wr.cfgBase(att, sd, dr, monde(p), k => p.m[k] || 1);
 export const estime = b => { const e = espion(b.id); return e ? (u, s) => contre(e.p, { u, m: Wr.bonus() }, s, s % 628 / 100) : null; };
 export const garde = e => { const c = contre(e.p, { u: {}, m: {} }, 1, 0); return { u: c.def.u, tours: c.tours, ecran: c.ecran, butin: { fe: Math.floor(Math.max(0, e.p.r[0] - e.p.ab) * .35), si: Math.floor(Math.max(0, e.p.r[1] - e.p.ab) * .35), gl: Math.floor(Math.max(0, e.p.r[2] - e.p.ab) * .35) } }; };
-export async function visite(id) { const t = await lire(`w/${S.lg.g}/${id}`); if (!t) return null; const p = JSON.parse(t), c = R.a[id] || {}; return { ...monde(p), ami: id, j: c.j, name: p.n, pl: p.pl, g: p.g, f: p.f || {}, n: { mir: p.mir }, tz: p.tz, res: { fe: 0, si: 0, gl: 0, da: 0 }, sp: {} }; }
+export async function visite(id) { const t = await lire(`w/${S.lg.g}/${id}`); if (!t) return null; const p = JSON.parse(t), c = R.a[id] || {}; return { ...monde(p), ami: id, j: c.j, name: p.n, pl: p.pl, g: p.g, f: p.f || {}, n: { mir: p.mir }, co: p.co || null, tz: p.tz, res: { fe: 0, si: 0, gl: 0, da: 0 }, sp: {} }; }
 export const heureDe = tz => t => { const v = (t || Date.now()) / TURN + tz; return (v - Math.floor(v)) * 24; };
 // ---------------------------------------------------------------- flottes envoyees chez un ami
 export function parti(f) { if (f.m !== 'att') return; f.b = code(14); S.n.agr = 1; envoyer(f); }
