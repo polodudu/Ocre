@@ -1,9 +1,9 @@
 // Relief : hauteurs (processeur + carte graphique), niveaux de detail, matiere du sol, ombres des montagnes
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao, mips, free } from './gl.js';
-import { COMMON, SHADOWS, HEIGHT, FRAME } from './glsl.js';
-import { DETAIL, makeDetail, microDetail } from './detail.js';
-import { packed, unpack16, image } from './data.js';
-import { boxIn, clamp } from './math.js';
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao, mips, free } from './gl.js?v=8e786680';
+import { COMMON, SHADOWS, HEIGHT, FRAME } from './glsl.js?v=8e786680';
+import { DETAIL, makeDetail, microDetail } from './detail.js?v=8e786680';
+import { packed, unpack16, image } from './data.js?v=8e786680';
+import { boxIn, clamp } from './math.js?v=8e786680';
 export const N = 2048, HALF = 2048, FN = 1024, FHALF = 20480;
 export const T = { h: null, far: null, noise: null, maskB: null, maskC: null, maskA: null };
 // ---------- bruit periodique 256x256x4 (partage processeur / carte graphique)
@@ -75,7 +75,7 @@ export async function load(tick) {
   tex.infl = texture({ w: 256, h: 256, ifmt: gl.RGBA8, fmt: gl.RGBA, type: gl.UNSIGNED_BYTE, data: new Uint8Array(256 * 256 * 4) }); bind('tInfl', tex.infl);
   grid();
 }
-export function setInfluence(u8) { gl.activeTexture(gl.TEXTURE31); gl.bindTexture(gl.TEXTURE_2D, tex.infl.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, u8); }
+export function setInfluence(u8, j = 0, n = 256) { gl.activeTexture(gl.TEXTURE31); gl.bindTexture(gl.TEXTURE_2D, tex.infl.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, j, 256, n, gl.RGBA, gl.UNSIGNED_BYTE, u8, j * 1024); }
 // ---------- ombres portees par le relief
 let sunF, pSun, strip = 0;
 export function initPrograms() {
@@ -94,11 +94,11 @@ function pyramid() { // min/max par noeud de 16 m puis au-dessus
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let lo = 1e9, hi = -1e9; for (let y = j * 8; y <= Math.min(j * 8 + 8, N - 1); y++) for (let x = i * 8; x <= Math.min(i * 8 + 8, N - 1); x++) { const h = T.h[y * N + x]; if (h < lo) lo = h; if (h > hi) hi = h; } a[(j * n + i) * 2] = lo; a[(j * n + i) * 2 + 1] = hi; }
   mm = [{ n, a }]; while (n > 1) { const m = n >> 1, b = new Float32Array(m * m * 2); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { let lo = 1e9, hi = -1e9; for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const k = ((j * 2 + q) * n + i * 2 + p) * 2; lo = Math.min(lo, a[k]); hi = Math.max(hi, a[k + 1]); } b[(j * m + i) * 2] = lo; b[(j * m + i) * 2 + 1] = hi; } mm.push({ n: m, a: b }); a = b; n = m; }
 }
-function range(x, z, s, l) {
-  if (x >= -2048 && z >= -2048 && x + s <= 2048 && z + s <= 2048 && l <= mm.length) { const g = mm[Math.max(0, l - 1)], q = Math.max(s, 16), k = (Math.floor((z + 2048) / q) * g.n + Math.floor((x + 2048) / q)) * 2; return [g.a[k] - 2, g.a[k + 1] + 2]; }
-  const key = l + ':' + x + ':' + z; let r = farCache.get(key); if (r) return r; let lo = 1e9, hi = -1e9; const c = v => clamp(Math.floor((v + FHALF) / 40), 0, FN - 1), i0 = c(x), i1 = c(x + s + 40), j0 = c(z), j1 = c(z + s + 40);
+let rLo = 0, rHi = 0; function range(x, z, s, l) { // bornes de hauteur d'un carre, dans rLo et rHi
+  if (x >= -2048 && z >= -2048 && x + s <= 2048 && z + s <= 2048 && l <= mm.length) { const g = mm[Math.max(0, l - 1)], q = Math.max(s, 16), k = (Math.floor((z + 2048) / q) * g.n + Math.floor((x + 2048) / q)) * 2; rLo = g.a[k] - 2; rHi = g.a[k + 1] + 2; return; }
+  const key = ((z / 8 + 65536) * 131072 + x / 8 + 65536) * 16 + l; let r = farCache.get(key); if (r) { rLo = r[0]; rHi = r[1]; return; } let lo = 1e9, hi = -1e9; const c = v => clamp(Math.floor((v + FHALF) / 40), 0, FN - 1), i0 = c(x), i1 = c(x + s + 40), j0 = c(z), j1 = c(z + s + 40);
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const h = T.far[j * FN + i]; if (h < lo) lo = h; if (h > hi) hi = h; }
-  if (x < 2048 && z < 2048 && x + s > -2048 && z + s > -2048) { lo = Math.min(lo, -64); hi = Math.max(hi, 640); } r = [lo - 2, hi + 2]; if (farCache.size > 6000) farCache.clear(); farCache.set(key, r); return r;
+  if (x < 2048 && z < 2048 && x + s > -2048 && z + s > -2048) { lo = Math.min(lo, -64); hi = Math.max(hi, 640); } r = [lo - 2, hi + 2]; if (farCache.size > 6000) farCache.clear(); farCache.set(key, r); rLo = r[0]; rHi = r[1];
 }
 let inst = new Float32Array(4 * 900), cnt = 0, vaoT, ibuf, ni; export const stats = { nodes: 0 };
 function grid() {
@@ -106,7 +106,7 @@ function grid() {
   ibuf = buffer(inst, gl.DYNAMIC_DRAW); ni = ix.length; vaoT = vao([[buffer(new Float32Array(v)), [[0, 2, gl.FLOAT, 0, 0, 0]]], [ibuf, [[1, 4, gl.FLOAT, 0, 0, 0, 1]]]], buffer(new Uint16Array(ix), gl.STATIC_DRAW, gl.ELEMENT_ARRAY_BUFFER));
 }
 function pick(x, z, s, l, c, pl, q) {
-  const [lo, hi] = range(x, z, s, l); if (!boxIn(pl, x, lo, z, x + s, hi, z + s)) return;
+  range(x, z, s, l); const lo = rLo, hi = rHi; if (!boxIn(pl, x, lo, z, x + s, hi, z + s)) return;
   if (l > 0) { const r = R0 * q * (1 << (l - 1)), dx = Math.max(x - c[0], 0, c[0] - x - s), dz = Math.max(z - c[2], 0, c[2] - z - s); if (dx * dx + dz * dz + alt * alt < r * r) { const h = s / 2; pick(x, z, h, l - 1, c, pl, q); pick(x + h, z, h, l - 1, c, pl, q); pick(x, z + h, h, l - 1, c, pl, q); pick(x + h, z + h, h, l - 1, c, pl, q); return; } }
   if (cnt < 900) { const k = cnt++ * 4; inst[k] = x; inst[k + 1] = z; inst[k + 2] = s; inst[k + 3] = R0 * q * (1 << l); }
 }
@@ -157,7 +157,7 @@ void main(){
   ds*=1.-steep;N=normalize(N-vec3(ds.x,0.,ds.y)*N.y);}
  float cav=dot(dw*AMP,D-vec4(.12,.35,.40,.5))/.30+dot(dw*AMW,W2-vec4(.12,.35,.40,.5))/.9; // creux < 0 < bosses
  // --- la verdure couvre tout ? alors le sol et la roche qu'elle cache ne sont pas calcules
- float pot=B.g+texture(tInfl,mu).r*1.15*inn;if(inn<1.)pot=mix(.66+(n3.r-.5)*.8+(n2.g-.5)*.25-smoothstep(90.,460.,wp.y)*.55,pot,inn);
+ vec4 If=texture(tInfl,mu)*inn;float pot=B.g+If.r*1.15;if(inn<1.)pot=mix(.66+(n3.r-.5)*.8+(n2.g-.5)*.25-smoothstep(90.,460.,wp.y)*.55,pot,inn);
  bool nu=true;if(uWorld.y>0.&&B.r<.25&&wp.y<uWorld2.x-85.){float th=1.10-uWorld.y*1.16;nu=smoothstep(th,th+.16,pot+(n1.b-.5)*.24+(n1.r-.5)*.12-.05)*smoothstep(.55,.74,N.y)*smoothstep(-.4,.5,wp.y-sea)<.985;}
  // --- sol a plat
  vec4 c;vec3 n;vec3 col=vec3(0.),nn=vec3(0.);float sum=0.,hh=0.,psh=1.;
@@ -201,7 +201,7 @@ void main(){
   if(gv>.01){float lush=smoothstep(.30,.72,uWorld.y+(pot-.5)*.5+(n2.r-.5)*.3);vec3 g=vec3(0.),gn=vec3(0.);
    if(lush<.99){lay(6,wp.xz/2.6,dist,c,n);g+=c.rgb*uTint[12]*(1.-lush);gn+=vec3(n.xy*2.-1.,c.a)*(1.-lush);}
    if(lush>.01){lay(7,wp.xz/2.1,dist,c,n);g+=c.rgb*mix(uTint[13],uTint[15],smoothstep(.4,.75,n2.g))*lush;gn+=vec3(n.xy*2.-1.,c.a)*lush;}
-   float fo=smoothstep(.35,.7,C.b)*uMisc.w;if(fo>.01){lay(8,wp.xz/2.8,dist,c,n);g=mix(g,c.rgb*uTint[14],fo*.75);}
+   float fo=smoothstep(.15,.75,If.a+(n1.g-.5)*.35)*uMisc.w;if(fo>.01){lay(8,wp.xz/2.8,dist,c,n);g=mix(g,c.rgb*uTint[14],fo*.75);}
    if(inn<1.)g*=mix(1.,.46,(1.-inn)*smoothstep(.40,.56,n2.b*.5+n3.g*.5)*uMisc.w);
    col=mix(col,g,gv);Nf=normalize(mix(Nf,normalize(N+vec3(gn.x,0.,gn.y)*.8),gv));ao=mix(ao,A.r*mix(.7,1.,gn.z),gv);}}
  if(snow>.01){col=mix(col,uTint[11]*.25,snow);Nf=normalize(mix(Nf,N,snow*.6));rough=mix(rough,.6,snow);ao=mix(ao,A.r,snow);}
@@ -214,7 +214,7 @@ void main(){
  wet=sat(wet);col*=mix(1.,.55,wet*(1.-riv)*(1.-snow));rough=mix(rough,.42,wet*.75*(1.-riv));
  // --- eclairage
  float nl=sat(dot(Nf,uKeyDir.xyz));float sh=nl>0.?shadowAll(wp,Nb)*mix(psh,1.,max(steep,gv))*boisSh(wp,dist):0.;float geo=smoothstep(-.02,.12,dot(N,uKeyDir.xyz));
- vec3 L=col*uKeyCol.rgb*nl*geo*sh+col*ambient(Nf)*ao+lights(wp,Nf,col);
+ vec3 L=col*uKeyCol.rgb*nl*geo*sh+col*ambient(Nf)*ao*(1.+.75*If.a*gv)+col*uKeyCol.rgb*vec3(.055,.075,.030)*If.a*gv*max(uKeyDir.y,0.)+lights(wp,Nf,col);
  if(rough<.8){vec3 r=reflect(-V,Nf);float nv=sat(dot(Nf,V));L+=skyRefl(r,rough)*envF(f0,rough,nv)*ao*smoothstep(.8,.5,rough)+spec(Nf,V,uKeyDir.xyz,max(rough,.09),f0)*uKeyCol.rgb*sh;}
  if(under>0.){float k=under*(1.+1./max(.25,V.y));vec2 q=wp.xz;float ca=texture(tNoise,q/13.+uCam.w*.011).b*texture(tNoise,q/17.-uCam.w*.009).b;L*=exp(-vec3(.42,.105,.078)*k*.55);L*=1.+(smoothstep(.22,.55,ca)-.25)*.75*exp(-under*.30)*smoothstep(0.,.8,under)*sh;}
  // --- balayage du scanner et zone de pose

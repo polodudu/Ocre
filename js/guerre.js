@@ -1,10 +1,10 @@
 // Armee : troupes, vaisseaux, flottes, avant-postes des Orphelins, raids, pillage et reparations
-import { S, VITE, ev, hooks, totals, pay, can, best, has, mod, hab, dirty, cost, dur, busy, slots } from './game.js';
-import { B, Q, START, RES } from './content.js';
-import { U, TROUPES, NAVIRES, resoudre, ecranHp, pwr } from './combat.js';
-import { rng, clamp } from './math.js';
+import { S, VITE, ev, hooks, totals, pay, can, best, has, mod, hab, dirty, cost, dur, busy, slots, manque, dit, PLUS, niv } from './game.js?v=8e786680';
+import { B, START, RES } from './content.js?v=8e786680';
+import { U, TROUPES, NAVIRES, resoudre, ecranHp, pwr } from './combat.js?v=8e786680';
+import { rng, clamp } from './math.js?v=8e786680';
 export const BASE_R = 62; // rayon de la base defendue, autour du module
-const G3 = ['fe', 'si', 'gl'];
+const G3 = ['fe', 'si', 'gl']; PLUS.push(() => ({ pop: Math.pow(1.1, niv('pe')) }));
 // ---------------------------------------------------------------- effectifs
 export const enVol = k => S.fl.reduce((a, f) => a + (f.u[k] || 0), 0), enFile = k => [...S.tq, ...S.sq].reduce((a, q) => a + (q.k === k ? q.n : 0), 0);
 export const total = k => (S.u[k] || 0) + enVol(k) + enFile(k);
@@ -13,7 +13,7 @@ export const popMax = () => Math.floor(S.b.reduce((a, b) => a + (b.k === 'quarti
 export const places = () => ({ t: [TROUPES.reduce((a, k) => a + total(k) * U[k].place, 0), VITE.on ? 400 : capT(best('arsenal'))], q: [NAVIRES.reduce((a, k) => a + total(k) * U[k].quai, 0), VITE.on ? 600 : capQ(best('spatioport'))], p: [total('commando'), VITE.on ? 200 : popMax()] });
 export const bat = k => TROUPES.includes(k) ? 'arsenal' : 'spatioport';
 export const udur = k => VITE.on ? .8 : U[k].t / (1 + .30 * Math.max(0, best(bat(k)) - 1));
-export function bloque(k) { const b = bat(k), l = U[k].lv || 1; if (U[k].nmax && total(k) >= U[k].nmax) return 'Tu as déjà le tien'; if (VITE.on) return ''; if (!has(b)) return `Il faut : ${B[b].n.toLowerCase()}`; if (best(b) < l) return `${B[b].n} niveau ${l}`; if (k === 'commando' && !has('quartiers')) return 'Il faut des quartiers pour les loger'; if (U[k].q && !S.q[U[k].q]) return 'Recherche : ' + Q[U[k].q].n.toLowerCase(); return ''; }
+export function bloque(k) { const b = bat(k); if (U[k].nmax && total(k) >= U[k].nmax) return 'Tu as déjà le tien'; if (VITE.on) return ''; const m = manque(k); if (m.length) return 'Recherche : ' + dit(m); if (!has(b)) return `Il faut : ${B[b].n.toLowerCase()}`; if (k === 'commando' && !has('quartiers')) return 'Il faut des quartiers pour les loger'; return ''; }
 export function maxi(k) { // combien on peut en lancer maintenant
   if (bloque(k)) return 0; const p = places(), c = U[k].c; let n = 999; for (const r in c) n = Math.min(n, Math.floor(S.res[r] / c[r] + 1e-6)); n = Math.min(n, TROUPES.includes(k) ? Math.floor((p.t[1] - p.t[0]) / U[k].place) : Math.floor((p.q[1] - p.q[0]) / U[k].quai)); if (k === 'commando') n = Math.min(n, p.p[1] - p.p[0]); if (U[k].nmax) n = Math.min(n, U[k].nmax - total(k)); return Math.max(0, n);
 }

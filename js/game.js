@@ -1,14 +1,15 @@
 // Regles : production, chantiers, recherche, terraformation, progression hors ligne
-import { ARMEE, B, Q, OB, OB2, DEP, POI, START, STAGES } from './content.js';
-import { clamp } from './math.js';
-import { worldMods } from './monde.js';
-import { lifeMods, SITE } from './vie.js';
+import { ARMEE, B, BR, NIV, LAB, OUVRE, OB, OB2, DEP, POI, START, STAGES } from './content.js?v=8e786680';
+import { U, TROUPES } from './combat.js?v=8e786680';
+import { clamp } from './math.js?v=8e786680';
+import { worldMods } from './monde.js?v=8e786680';
+import { lifeMods, SITE } from './vie.js?v=8e786680';
 export const PLUS = []; // autres sources de bonus (reliques)
 export const VITE = { on: 0 }; // monde d'essai : tout va vite, rien n'est verrouille
 export const S = {};
-export const fresh = () => ({ v: 1, name: 'Ocre', born: Date.now(), t: Date.now(), res: { fe: 0, si: 0, gl: 0, da: 0 }, b: [], q: {}, rq: null, pl: null, sp: {}, aq: [], an: null, o2: 0, u: {}, tq: [], sq: [], fl: [], rp: [], op: {}, rd: {}, pr: 0, g: { p: 0, t: 0, w: 0, o: 0, v: 0 }, f: {}, seen: {}, ob: 0, n: { scan: 0, hand: 0, mir: 0, dist: 0, play: 0, tuto: 0 }, h: 8.1, day: 1, tz: null, d0: 0, pos: [START[0] - 20, START[1] - 36, 2.9], rov: null, free: 0, opt: { snd: 1, mus: 1, sens: 1, inv: 0, q: 'auto', bat: 1, lamp: 1, raid: 1 } });
+export const fresh = () => ({ v: 1, name: 'Ocre', born: Date.now(), t: Date.now(), res: { fe: 0, si: 0, gl: 0, da: 0 }, b: [], q: {}, br: {}, rq: null, pl: null, sp: {}, aq: [], an: null, o2: 0, u: {}, tq: [], sq: [], fl: [], rp: [], op: {}, rd: {}, pr: 0, g: { p: 0, t: 0, w: 0, o: 0, v: 0 }, f: {}, seen: {}, ob: 0, n: { scan: 0, hand: 0, mir: 0, dist: 0, play: 0, tuto: 0 }, h: 8.1, day: 1, tz: null, d0: 0, pos: [START[0] - 20, START[1] - 36, 2.9], rov: null, free: 0, opt: { snd: 1, mus: 1, sens: 1, inv: 0, q: 'auto', bat: 1, lamp: 1, raid: 1 } });
 export const ev = { on: {}, emit(k, ...a) { (this.on[k] || []).forEach(f => f(...a)); }, sub(k, f) { (this.on[k] || (this.on[k] = [])).push(f); } };
-export function load(o) { const f = fresh(); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, f, o || {}); for (const k of ['res', 'g', 'n', 'opt']) S[k] = { ...f[k], ...(o && o[k]) }; const av = S.t - Date.now(); if (av > 60000) { S.t -= av; for (const b of S.b) if (b.end) b.end -= av; if (S.rq) S.rq.end -= av; if (S.an) S.an.end -= av; for (const q of [...S.tq, ...S.sq]) if (q.end) q.end -= av; for (const f of S.fl) { f.t0 -= av; f.t1 -= av; if (f.t2) f.t2 -= av; } } dirty(); return S; } // horloge reculee : on recale
+export function load(o) { const f = fresh(); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, f, o || {}); for (const k of ['res', 'g', 'n', 'opt']) S[k] = { ...f[k], ...(o && o[k]) }; const av = S.t - Date.now(); if (av > 60000) { S.t -= av; for (const b of S.b) if (b.end) b.end -= av; if (S.rq) S.rq.end -= av; if (S.an) S.an.end -= av; for (const q of [...S.tq, ...S.sq]) if (q.end) q.end -= av; for (const f of S.fl) { f.t0 -= av; f.t1 -= av; if (f.t2) f.t2 -= av; } } if (o && !o.br) migre(o); appliquer(); dirty(); return S; } // horloge reculee : on recale
 // horloge : la planete tourne pour de vrai, meme jeu ferme ; un tour dure 24 minutes. tz et d0 calent l'heure et le numero du jour
 export const TURN = 1440000, turns = (now = Date.now()) => now / TURN + S.tz;
 export const hourAt = now => { const t = turns(now); return (t - Math.floor(t)) * 24; }, dayAt = now => Math.max(1, Math.floor(turns(now)) - S.d0);
@@ -30,7 +31,18 @@ export const pay = c => { for (const r in c) S.res[r] -= c[r]; };
 export const give = c => { const m = totals(); for (const r in c) S.res[r] = r === 'da' ? S.res[r] + c[r] : Math.max(S.res[r], Math.min(Math.max(m.cap, S.res[r]), S.res[r] + c[r])); };
 export const speed = () => (1 + .30 * best('atelier')) / Math.pow(.86, S.q.drones || 0);
 export const dur = (k, lv) => VITE.on ? 7 : Math.max(4, B[k].t * Math.pow(k === 'relais' ? 1 : 1.52, lv) / speed());
-export const qdur = k => VITE.on ? 4 : Q[k].t * Math.pow(1.7, S.q[k] || 0) / (1 + .18 * Math.max(0, best('labo') - 1));
+// ---- recherche : un niveau par domaine ; tout le reste en decoule
+export const niv = b => S.br[b] || 0, bcost = (b, l = niv(b)) => cost(BR[b], l), qdur = (b, l = niv(b)) => VITE.on ? 4 : BR[b].t * Math.pow(1.72, l) / (1 + .18 * Math.max(0, best('labo') - 1)), lab = (b, l = niv(b)) => LAB[l] || 99;
+export function appliquer() { const q = {}; for (const b in BR) for (const k in BR[b].q) q[k] = +(niv(b) * BR[b].q[k]).toFixed(3); for (const k of ['rover', 'laser']) q[k] = manque(k).length ? 0 : 1; S.q = q; dirty(); }
+export const manque = k => { const r = OUVRE[k], L = []; if (r) for (const b in r) if (niv(b) < r[b]) L.push([b, r[b]]); return L; }; // [domaine, niveau voulu]
+export const dit = L => L.map(([b, l]) => `${BR[b].n} ${l}`).join(', ');
+function migre(o) { // partie d'avant les domaines : chaque recherche devient un niveau, et tout ce qui etait possible le reste
+  const q = o.q || {}, br = {}, up = (b, l) => { br[b] = Math.min(NIV, Math.max(br[b] || 0, Math.ceil(l - 1e-6))); }, ouvert = k => { for (const b in OUVRE[k]) up(b, OUVRE[k][b]); }, lv = k => (o.b || []).reduce((m, b) => b.k === k ? Math.max(m, b.lv) : m, 0);
+  up('en', (q.photo || 0) / .65); up('ex', (q.forage || 0) / .65); up('ro', (q.drones || 0) / .5); up('cl', (q.atmo || 0) / .65); up('xp', Math.max((q.scan || 0) / .4, (q.jet || 0) / .3)); up('pr', Math.max(q.moteurs || 0, q.soute || 0) / .5); up('ar', (q.armes || 0) / .8); up('de', (q.blindage || 0) / .8);
+  for (const [k, u] of [['rover', 'rover'], ['fusion', 'fusion'], ['bouclier', 'bouclier'], ['champ', 'ecran'], ['titan', 'titan']]) if (q[k]) ouvert(u); for (const b of o.b || []) ouvert(b.k); if (lv('labo')) for (const k of ['relais', 'atelier', 'arsenal']) ouvert(k); const H = o.g ? (o.g.p + o.g.t + o.g.w + o.g.o + o.g.v) / 5 : 0; if (H >= .10) ouvert('lanceur'); if (H >= .12) ouvert('quartiers'); if (o.g && o.g.w >= .06) ouvert('algues'); if (o.g && o.g.w >= .10) ouvert('serre');
+  if (lv('arsenal')) { ouvert('tourelle'); ouvert('spatioport'); } if (lv('spatioport')) ouvert('exped'); for (const k in U) { if (!OUVRE[k] || k === 'titan') continue; const b = lv(TROUPES.includes(k) ? 'arsenal' : 'spatioport'); if ((b && b >= (U[k].lv || 1) && (k !== 'commando' || lv('quartiers'))) || (o.u && o.u[k])) ouvert(k); }
+  if (o.rq && !BR[o.rq.k]) { const b = { photo: 'en', forage: 'ex', drones: 'ro', atmo: 'cl', scan: 'xp', jet: 'xp', moteurs: 'pr', soute: 'pr', armes: 'ar', blindage: 'de' }[o.rq.k]; if (b) up(b, (br[b] || 0) + 1); else ouvert({ champ: 'ecran' }[o.rq.k] || o.rq.k); S.rq = null; } S.br = br;
+}
 export const slots = () => VITE.on ? 12 : 2 + (best('atelier') >= 1 ? 1 : 0) + (best('atelier') >= 5 ? 1 : 0);
 export const busy = () => S.b.filter(b => b.end).length;
 export const depOf = b => DEP.find(d => d.id === b.on);
@@ -58,15 +70,15 @@ export function tick(now, quiet) { // avance jusqu'a maintenant, evenements dans
   }
 }
 // autres evenements dates : recherche, analyses, puis armee et flottes (guerre.js)
-export const hooks = [{ next: () => S.rq && S.rq.end, run: quiet => { const k = S.rq.k; S.q[k] = (S.q[k] || 0) + 1; S.rq = null; dirty(); ev.emit('research', k, quiet); } }, { next: () => S.an && S.an.end, run: quiet => { const id = S.an.id, s = SITE[id]; S.an = null; S.sp[id] = 2; S.res.da += s.d; dirty(); nextAn(); ev.emit('analyse', s, quiet); } }];
+export const hooks = [{ next: () => S.rq && S.rq.end, run: quiet => { const k = S.rq.k, av = Object.keys(OUVRE).filter(u => manque(u).length); S.br[k] = Math.min(NIV, niv(k) + 1); S.rq = null; appliquer(); ev.emit('research', k, quiet, av.filter(u => !manque(u).length)); } }, { next: () => S.an && S.an.end, run: quiet => { const id = S.an.id, s = SITE[id]; S.an = null; S.sp[id] = 2; S.res.da += s.d; dirty(); nextAn(); ev.emit('analyse', s, quiet); } }];
 export const adur = s => VITE.on ? 4 : s.t / (1 + .18 * Math.max(0, best('labo') - 1));
 export function nextAn() { if (S.an || !S.aq.length || !best('labo')) return; const id = S.aq.shift(), d = adur(SITE[id]); S.an = { id, end: S.t + d * 1000, dur: d }; }
 export function prelever(id) { if (S.sp[id]) return 0; S.sp[id] = 1; S.aq.push(id); nextAn(); return 1; }
 export function start(k, x, z, ry, on) { const c = cost(B[k], 0); if (!can(c) || busy() >= slots()) return null; pay(c); const d = dur(k, 0), b = { id: 'x' + Date.now().toString(36) + Math.floor(Math.random() * 99), k, x: +x.toFixed(2), z: +z.toFixed(2), ry: +ry.toFixed(3), lv: 0, end: S.t + d * 1000, dur: d }; if (on) b.on = on; S.b.push(b); dirty(); return b; }
 export const maxLv = k => B[k].max || 20;
 export function upgrade(b) { if (b.end || b.dmg || b.lv >= maxLv(b.k)) return 0; const c = cost(B[b.k], b.lv); if (!can(c) || busy() >= slots()) return 0; pay(c); b.dur = dur(b.k, b.lv); b.end = S.t + b.dur * 1000; dirty(); return 1; }
-export function research(k) { const d = Q[k], l = S.q[k] || 0; if (S.rq || l >= d.max || best('labo') < (d.lab || 1)) return 0; const c = cost(d, l); if (!can(c)) return 0; pay(c); S.rq = { k, end: S.t + qdur(k) * 1000, dur: qdur(k) }; return 1; }
-export function locked(k) { const n = B[k].need; if (B[k].uniq && S.b.some(b => b.k === k)) return 'Déjà construit'; if (B[k].nmax && S.b.filter(b => b.k === k).length >= B[k].nmax) return `Maximum : ${B[k].nmax}`; if (!n || VITE.on) return ''; if (n.b && !has(n.b)) return 'Il faut : ' + B[n.b].n.toLowerCase(); if (n.q && !S.q[n.q]) return 'Recherche : ' + Q[n.q].n; if (n.i && hab() < n.i) return `Habitabilité ${Math.round(n.i * 100)} %`; if (n.w && S.g.w < n.w) return "Il faut d'abord de l'eau"; return ''; }
+export function research(k) { const l = niv(k); if (S.rq || l >= NIV || (!VITE.on && best('labo') < lab(k))) return 0; const c = bcost(k); if (!can(c)) return 0; pay(c); S.rq = { k, end: S.t + qdur(k) * 1000, dur: qdur(k) }; return 1; }
+export function locked(k) { const n = B[k].need; if (B[k].uniq && S.b.some(b => b.k === k)) return 'Déjà construit'; if (B[k].nmax && S.b.filter(b => b.k === k).length >= B[k].nmax) return `Maximum : ${B[k].nmax}`; if (VITE.on) return ''; const m = manque(k); if (m.length) return 'Recherche : ' + dit(m); if (!n) return ''; if (n.b && !has(n.b)) return 'Il faut : ' + B[n.b].n.toLowerCase(); if (n.i && hab() < n.i) return `Habitabilité ${Math.round(n.i * 100)} %`; if (n.w && S.g.w < n.w) return "Il faut d'abord de l'eau"; return ''; }
 const api = { found, has, hab };
 export function objective() { const o = OB[S.ob]; if (!o) return null; return { i: S.ob, t: o[0], d: o[1], p: clamp(o[2](S, api) || 0), r: o[3] }; }
 export function objective2() { const o = OB2[S.o2 || 0]; if (!o || S.ob < 11 || (!ARMEE && S.o2 > 2)) return null; return { i: S.o2 || 0, t: o[0], d: o[1], p: clamp(o[2](S, api) || 0), r: o[3], at: o[4] }; } // seconde piste : vie et armee

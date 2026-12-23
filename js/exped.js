@@ -1,9 +1,9 @@
 // Expeditions sur les lunes : trajet, sejour, decouvertes tirees au sort, carnet de bord et reliques
-import { S, VITE, ev, best, dirty, PLUS } from './game.js';
-import { U, TROUPES } from './combat.js';
-import { EXP, valeur, soute, partage, rapport, places, charge } from './guerre.js';
-import { lunes } from './monde.js';
-import { rng, clamp } from './math.js';
+import { S, VITE, ev, best, dirty, PLUS, manque } from './game.js?v=8e786680';
+import { U, TROUPES } from './combat.js?v=8e786680';
+import { EXP, valeur, soute, partage, rapport, places, charge } from './guerre.js?v=8e786680';
+import { lunes } from './monde.js?v=8e786680';
+import { rng, clamp } from './math.js?v=8e786680';
 export const SEJOURS = [['Courte', 600], ['Longue', 3600], ['Une nuit', 28800]];
 // r : danger ; g : ce que le sol donne ; sc, vi, ep : science, vie, epaves ; rel : relique (nom, texte, effet)
 export const LUNE = [
@@ -29,7 +29,7 @@ const PASSE = ['Des Orphelins dormaient sous la poussière. L’escorte les a mi
 const ENCORE = { f: ['On a élargi la tranchée. Même veine, plus profonde.', 'Second passage au même endroit. Il en restait.', 'Les foreuses ont tourné sans s’arrêter jusqu’à la relève.'], s: ['Les mesures d’hier refaites. Même résultat, à la virgule près.', 'Trois caisses d’échantillons étiquetées. Le reste attendra.'], c: ['Journée calme. On recharge les batteries.', 'Rien à signaler.'] };
 const NOMS = ['Nadia Ferran', 'Ivo Marrec', 'Lise Anquetil', 'Tomas Bel', 'Aïda Koury', 'Jonas Weil', 'Mina Osei', 'Paolo Verne', 'Sacha Lind', 'Irène Malo', 'Yann Dorval', 'Eva Rusu'];
 export const mesLunes = () => lunes(S.pl).slice().reverse(); // de la plus proche a la plus lointaine
-export const enCours = n => S.fl.find(f => f.m === 'exp' && f.n === n), nMax = () => { const l = best('spatioport'); return VITE.on ? 3 : l ? 1 + (l > 3) + (l > 7) : 0; }, nEx = () => S.fl.filter(f => f.m === 'exp').length;
+export const enCours = n => S.fl.find(f => f.m === 'exp' && f.n === n), nMax = () => { const l = best('spatioport'); return VITE.on ? 3 : l && !manque('exped').length ? 1 + (l > 3) + (l > 7) : 0; }, nEx = () => S.fl.filter(f => f.m === 'exp').length;
 export const danger = r => ['très faible', 'faible', 'moyen', 'élevé', 'très élevé'][clamp(r - 1, 0, 4)];
 const garde = u => valeur(Object.fromEntries(['commando', 'traqueur', 'colosse', 'chasseur', 'bombardier', 'croiseur', 'spectre', 'cuirasse', 'arche', 'titan'].filter(k => u[k]).map(k => [k, u[k]])));
 export function risque(k, u) { const L = LUNE[k], e = 900 * Math.pow(1.55, L.r), v = garde(u); return v > e * 2.2 ? 0 : v > e ? 1 : 2; }

@@ -35,7 +35,7 @@ export const STAGES = [[0, 'Désert mort'], [.06, 'Premier souffle'], [.20, 'Dé
 // batiments : cout de base, facteur, energie (+ produit / - consomme), duree de base en secondes
 export const B = {
   solaire: { n: 'Centrale solaire', cat: 'Énergie', d: 'Suit le soleil et alimente toute la base.', c: { fe: 40, si: 15 }, k: 1.5, e: 24, t: 8, r: 5.6 },
-  fusion: { n: 'Réacteur à fusion', cat: 'Énergie', d: 'Une petite étoile en bouteille. Consomme de la glace.', c: { fe: 4200, si: 2600, gl: 1500 }, k: 1.62, e: 420, t: 420, r: 9.5, use: { gl: .55 }, need: { q: 'fusion' } },
+  fusion: { n: 'Réacteur à fusion', cat: 'Énergie', d: 'Une petite étoile en bouteille. Consomme de la glace.', c: { fe: 4200, si: 2600, gl: 1500 }, k: 1.62, e: 420, t: 420, r: 9.5, use: { gl: .55 } },
   foreuse: { n: 'Foreuse à fer', cat: 'Extraction', d: 'Se pose sur un gisement de fer.', c: { fe: 60, si: 15 }, k: 1.5, e: -10, t: 12, r: 7, on: 'fe', out: { fe: .62 } },
   silice: { n: 'Extracteur de silice', cat: 'Extraction', d: 'Fait pousser et récolte les cristaux.', c: { fe: 70, si: 25 }, k: 1.52, e: -12, t: 16, r: 6.5, on: 'si', out: { si: .42 } },
   glace: { n: 'Puits de glace', cat: 'Extraction', d: 'Fond la glace profonde et la stocke.', c: { fe: 130, si: 60 }, k: 1.52, e: -18, t: 24, r: 8, on: 'gl', out: { gl: .30 } },
@@ -48,21 +48,31 @@ export const B = {
   lanceur: { n: 'Pas de tir orbital', cat: 'Terraformation', d: 'Chaque niveau met un miroir en orbite. Il fond les pôles et fait naître la pluie.', c: { fe: 2200, si: 1700, gl: 900 }, k: 1.6, e: -70, t: 300, r: 10, g: 'w', q: 7, uniq: 1, need: { i: .10 } },
   algues: { n: 'Bioréacteur à algues', cat: 'Terraformation', d: "Des algues qui transforment l'air en oxygène. A besoin d'eau.", c: { fe: 1500, si: 1300, gl: 700 }, k: 1.57, e: -80, t: 240, r: 8.5, g: 'o', q: 7, need: { w: .06 } },
   serre: { n: 'Dôme botanique', cat: 'Terraformation', d: 'Sème la vie autour de lui, puis partout. On peut entrer.', c: { fe: 2100, si: 1900, gl: 1200 }, k: 1.58, e: -90, t: 300, r: 10.5, g: 'v', q: 7, need: { w: .10 } },
-  bouclier: { n: 'Bouclier magnétique', cat: 'Terraformation', d: "Protège l'air du vent solaire. +25 % sur toute la terraformation, et des aurores.", c: { fe: 26000, si: 21000, gl: 12000 }, k: 2, e: -300, t: 2400, r: 10, uniq: 1, max: 1, need: { q: 'bouclier' } },
-  arsenal: { n: 'Arsenal', cat: 'Armée', d: 'Fabrique les robots, équipe les soldats. Chaque niveau donne plus de places.', c: { fe: 700, si: 350 }, k: 1.7, e: -26, t: 75, r: 10.5, uniq: 1, need: { b: 'labo' } },
+  bouclier: { n: 'Bouclier magnétique', cat: 'Terraformation', d: "Protège l'air du vent solaire. +25 % sur toute la terraformation, et des aurores.", c: { fe: 26000, si: 21000, gl: 12000 }, k: 2, e: -300, t: 2400, r: 10, uniq: 1, max: 1 },
+  arsenal: { n: 'Arsenal', cat: 'Armée', d: 'Fabrique les robots, équipe les soldats. Chaque niveau donne plus de places.', c: { fe: 700, si: 350 }, k: 1.7, e: -26, t: 75, r: 10.5, uniq: 1 },
   tourelle: { n: 'Tourelle', cat: 'Armée', d: 'Deux canons contre le ciel et le sol. À placer à moins de 240 m du module.', c: { fe: 900, si: 500, gl: 100 }, k: 1.55, e: -14, t: 60, r: 3.6, nmax: 8, need: { b: 'arsenal' } },
   quartiers: { n: 'Quartiers', cat: 'Armée', d: 'Loge des habitants. Plus la planète est vivable, plus ils viennent, et plus tu peux former de soldats.', c: { fe: 600, si: 500, gl: 200 }, k: 1.6, e: -18, t: 90, r: 8.6, need: { i: .12 } },
-  spatioport: { n: 'Spatioport', cat: 'Armée', d: 'Construit et abrite les vaisseaux. Il en faut un pour attaquer.', c: { fe: 1500, si: 900, gl: 300 }, k: 1.7, e: -40, t: 160, r: 14.5, uniq: 1, need: { b: 'arsenal' } },
-  ecran: { n: 'Écran de force', cat: 'Armée', d: 'Absorbe les tirs venus du ciel sur toute la base.', c: { fe: 5000, si: 3200, gl: 800 }, k: 1.6, e: -90, t: 400, r: 6.2, uniq: 1, need: { q: 'champ' } } };
-export const Q = { // recherches
-  forage: { n: 'Forets en tungstène', d: '+20 % de production des mines', c: { fe: 260, si: 180, da: 8 }, k: 1.75, max: 6, t: 60 }, photo: { n: 'Cellules à haut rendement', d: "+18 % d'énergie", c: { fe: 200, si: 260, da: 8 }, k: 1.75, max: 6, t: 60 },
-  drones: { n: 'Impression rapide', d: '-14 % de durée des chantiers', c: { fe: 420, si: 320, da: 14 }, k: 1.85, max: 5, t: 90 }, atmo: { n: 'Catalyse', d: '+15 % de terraformation', c: { fe: 900, si: 800, da: 22 }, k: 1.85, max: 6, t: 180, lab: 2 },
-  jet: { n: 'Réservoir de jetpack', d: '+45 % de carburant', c: { fe: 180, si: 120, da: 6 }, k: 1.9, max: 3, t: 45 }, scan: { n: 'Scanner longue portée', d: '+80 m de portée', c: { fe: 160, si: 200, da: 6 }, k: 1.8, max: 4, t: 45 },
-  rover: { n: "Rover d'exploration", d: 'Six roues, une cabine, et la planète devient petite.', c: { fe: 700, si: 420, da: 16 }, k: 1, max: 1, t: 150 }, fusion: { n: 'Confinement du plasma', d: 'Débloque le réacteur à fusion', c: { fe: 2600, si: 2200, gl: 600, da: 45 }, k: 1, max: 1, t: 480, lab: 3 },
-  bouclier: { n: 'Dynamo planétaire', d: 'Débloque le bouclier magnétique', c: { fe: 12000, si: 11000, gl: 5000, da: 110 }, k: 1, max: 1, t: 1500, lab: 5 },
-  armes: { n: 'Armes', d: '+10 % de dégâts pour tes troupes, vaisseaux, tourelles et ton laser', c: { fe: 700, si: 500, da: 14 }, k: 1.75, max: 8, t: 120, lab: 2, a: 1 }, blindage: { n: 'Blindage', d: '+10 % de solidité pour toute ton armée', c: { fe: 900, si: 400, da: 14 }, k: 1.75, max: 8, t: 120, lab: 2, a: 1 },
-  moteurs: { n: 'Propulsion', d: '+15 % de vitesse des vaisseaux', c: { fe: 800, si: 700, gl: 300, da: 16 }, k: 1.9, max: 5, t: 150, lab: 2, a: 1 }, soute: { n: 'Soutes', d: '+20 % de butin transporté', c: { fe: 1100, si: 600, da: 12 }, k: 1.8, max: 5, t: 120, lab: 2, a: 1 },
-  titan: { n: 'Singularité', d: 'Débloque le Titan', c: { fe: 60000, si: 55000, gl: 40000, da: 400 }, k: 1, max: 1, t: 3600, lab: 8, a: 1 }, champ: { n: 'Champ de force', d: "Débloque l'écran de force", c: { fe: 3000, si: 4000, gl: 800, da: 40 }, k: 1, max: 1, t: 420, lab: 3, a: 1 } };
+  spatioport: { n: 'Spatioport', cat: 'Armée', d: 'Construit et abrite les vaisseaux. Il en faut un pour attaquer.', c: { fe: 1500, si: 900, gl: 300 }, k: 1.7, e: -40, t: 160, r: 14.5, uniq: 1 },
+  ecran: { n: 'Écran de force', cat: 'Armée', d: 'Absorbe les tirs venus du ciel sur toute la base.', c: { fe: 5000, si: 3200, gl: 800 }, k: 1.6, e: -90, t: 400, r: 6.2, uniq: 1 } };
+// recherche : neuf domaines a dix niveaux. c : cout du premier niveau, t : duree, q : ce que le domaine change dans les calculs, g : ce que dit la fiche
+export const NIV = 10, LAB = [1, 1, 2, 2, 3, 3, 5, 5, 7, 7]; // laboratoire demande pour chaque niveau
+export const BR = {
+  en: { n: 'Énergie', i: 'en', co: '#ffd166', d: 'Des centrales solaires plus puissantes.', c: { fe: 130, si: 170, da: 4 }, k: 1.7, t: 45, q: { photo: .65 }, g: ['production solaire', 1.18, .65] },
+  ex: { n: 'Extraction', i: 'fe', co: '#ff9a62', d: 'Des mines qui produisent plus.', c: { fe: 170, si: 120, da: 4 }, k: 1.7, t: 45, q: { forage: .65 }, g: ['production des mines', 1.2, .65] },
+  ro: { n: 'Robotique', i: 'robot', co: '#d8c3a5', d: 'Des chantiers plus rapides.', c: { fe: 190, si: 140, da: 4 }, k: 1.7, t: 50, q: { drones: .5 }, g: ['vitesse des chantiers', 1.163, .5] },
+  cl: { n: 'Climat', i: 'climat', co: '#6cc6e6', d: 'Une planète qui change plus vite.', c: { fe: 260, si: 230, da: 5 }, k: 1.72, t: 60, q: { atmo: .65 }, g: ['vitesse de terraformation', 1.15, .65] },
+  xp: { n: 'Exploration', i: 'scan', co: '#8fe3c8', d: 'Un scanner et un jetpack qui portent plus loin.', c: { fe: 110, si: 140, da: 4 }, k: 1.62, t: 40, q: { scan: .4, jet: .3 }, g: 'xp' },
+  pr: { n: 'Propulsion', i: 'fusee', co: '#9db4ff', d: 'Des vaisseaux plus rapides, avec plus de soute.', c: { fe: 280, si: 230, gl: 90, da: 5 }, k: 1.72, t: 60, q: { moteurs: .5, soute: .5 }, g: ['vitesse et soutes des vaisseaux', 1.075, 1] },
+  ar: { n: 'Armement', i: 'epee', co: '#ff7a66', d: 'Plus de dégâts pour toute ton armée et ton laser.', c: { fe: 270, si: 190, da: 5 }, k: 1.72, t: 55, q: { armes: .8 }, g: ['dégâts', 1.08, 1] },
+  de: { n: 'Défense', i: 'garde', co: '#c4a8ff', d: 'Une armée et des tourelles plus solides.', c: { fe: 320, si: 160, da: 5 }, k: 1.72, t: 55, q: { blindage: .8 }, g: ['solidité', 1.08, 1] },
+  pe: { n: 'Peuple', i: 'peuple', co: '#a6dc6a', d: 'Plus de place pour tes habitants.', c: { fe: 160, si: 170, gl: 80, da: 4 }, k: 1.68, t: 50, q: {}, g: ['population', 1.1, 1] } };
+// ce que chaque niveau debloque : domaine principal en premier. x : ni batiment ni troupe
+export const OUVRE = {
+  fusion: { en: 4 }, bouclier: { en: 6, cl: 6 }, laser: { ex: 2 }, cargo: { ex: 3, pr: 2 }, recup: { ex: 5, pr: 4 },
+  atelier: { ro: 1 }, rover: { ro: 2 }, colosse: { ro: 3, ar: 3 }, lanceur: { cl: 1 }, algues: { cl: 2 }, serre: { cl: 3 },
+  relais: { xp: 1 }, sonde: { xp: 2 }, exped: { xp: 3, pr: 2 }, spatioport: { pr: 1 }, barge: { pr: 2 }, chasseur: { pr: 3, ar: 2 }, croiseur: { pr: 5, ar: 4 }, cuirasse: { pr: 7, ar: 6 }, arche: { pr: 8, de: 6 },
+  arsenal: { ar: 1 }, tourelle: { ar: 2 }, bombardier: { ar: 4, pr: 3 }, titan: { ar: 9, pr: 9, en: 9 }, ecran: { de: 3, en: 3 }, spectre: { de: 5, pr: 5 }, quartiers: { pe: 1 }, commando: { pe: 2, ar: 2 } };
+export const DIVERS = { laser: { n: 'Laser de minage', d: 'Ton laser extrait deux fois plus vite.', i: 'laser' }, rover: { n: "Rover d'exploration", d: 'Six roues, une cabine, et la planète devient petite.', i: 'drive' }, exped: { n: 'Expéditions lunaires', d: 'Envoie des équipes explorer tes lunes.', i: 'moon' } };
 // directives : [texte, detail, test(S,api), recompense]
 export const OB = [
   ['Ramasse les 3 caisses de survie', 'Elles sont tombées autour du module. Suis les repères orange.', (s, a) => a.found('k') / 3, { fe: 60, si: 40 }],
@@ -75,20 +85,20 @@ export const OB = [
   ['Ouvre un puits de glace', 'La glace servira à presque tout.', (s, a) => a.has('glace'), { gl: 60 }],
   ['Construis un processeur atmosphérique', 'Le ciel va commencer à changer.', (s, a) => a.has('atmos'), { fe: 200, si: 120 }],
   ['Construis un hangar', 'Plus de stockage, donc plus de production quand tu n\'es pas là.', (s, a) => a.has('hangar'), { si: 150 }],
-  ['Construis un laboratoire', 'Et lance ta première recherche.', (s, a) => a.has('labo'), { da: 10 }],
+  ['Construis un laboratoire', "Il ouvre l'arbre de recherche. Commence par Robotique ou Climat.", (s, a) => a.has('labo'), { da: 10 }],
   ["Retrouve l'épave de l'Aurore", 'Au sud-ouest, à 450 mètres du module.', (s, a) => a.found('aurore'), { da: 20, fe: 300 }],
   ['Atteins 100 hPa de pression', 'Améliore tes processeurs. Sous 60 hPa, ton sang bouillirait.', s => (6 + 844 * Math.pow(s.g.p, 1.5)) / 100, { da: 10, fe: 400 }],
-  ['Fabrique le rover', 'Recherche au laboratoire.', s => s.q.rover || 0, { gl: 200, fe: 300 }],
-  ['Construis une usine de drones', 'Pour enchaîner les gros chantiers.', (s, a) => a.has('atelier'), { si: 400 }],
-  ['Lance un miroir orbital', 'Construis le pas de tir et regarde-le partir.', s => s.n.mir ? 1 : 0, { da: 20, gl: 400 }],
+  ['Fabrique le rover', 'Recherche : Robotique, niveau 2.', s => s.q.rover || 0, { gl: 200, fe: 300 }],
+  ['Construis une usine de drones', 'Pour enchaîner les gros chantiers. Elle demande Robotique, niveau 1.', (s, a) => a.has('atelier'), { si: 400 }],
+  ['Lance un miroir orbital', 'Recherche Climat niveau 1, construis le pas de tir et regarde-le partir.', s => s.n.mir ? 1 : 0, { da: 20, gl: 400 }],
   ['Passe au-dessus de 0 °C', 'Améliore les souffleurs thermiques. La glace des pôles va commencer à fondre.', s => s.g.t / .30, { fe: 900, gl: 300 }],
   ['Fais naître un premier lac', "Il montera au fond du grand cratère, au nord. Il lui faut des miroirs, de la chaleur et un peu d'air.", s => s.g.w / .16, { da: 20, fe: 1200, si: 800 }],
   ['Trouve 3 capsules de graines', 'Larguées par l\'Aurore. Le scanner les détecte.', (s, a) => a.found('c') / 3, { da: 25, si: 1000 }],
-  ['Démarre un bioréacteur', 'Première gorgée d\'oxygène.', (s, a) => a.has('algues'), { fe: 1500, gl: 600 }],
-  ['Ouvre un dôme botanique', 'Entre dedans une fois terminé.', (s, a) => a.has('serre'), { da: 25, si: 1500 }],
-  ['Allume un réacteur à fusion', 'Recherche le confinement du plasma.', (s, a) => a.has('fusion'), { si: 3000, da: 30 }],
+  ['Démarre un bioréacteur', 'Première gorgée d\'oxygène. Recherche : Climat, niveau 2.', (s, a) => a.has('algues'), { fe: 1500, gl: 600 }],
+  ['Ouvre un dôme botanique', 'Recherche : Climat, niveau 3. Entre dedans une fois terminé.', (s, a) => a.has('serre'), { da: 25, si: 1500 }],
+  ['Allume un réacteur à fusion', 'Recherche : Énergie, niveau 4.', (s, a) => a.has('fusion'), { si: 3000, da: 30 }],
   ['Atteins 60 % d\'habitabilité', 'Les cinq jauges comptent autant.', (s, a) => a.hab() / .6, { da: 40, gl: 3000 }],
-  ['Érige le bouclier magnétique', 'Regarde le ciel la nuit suivante.', (s, a) => a.has('bouclier'), { da: 60 }],
+  ['Érige le bouclier magnétique', 'Recherche : Énergie et Climat, niveau 6. Regarde le ciel la nuit suivante.', (s, a) => a.has('bouclier'), { da: 60 }],
   ['Rends la planète respirable', 'Pression, température et oxygène au-dessus de 90 %.', s => Math.min(s.g.p, s.g.t, s.g.o) / .9, {}],
   ['Retire ton casque', '', s => +(!!s.free), {}]];
 // seconde piste : [texte, detail, test, recompense, famille ou lieu a montrer]
@@ -98,23 +108,23 @@ export const OB2 = [
   ['Prélève un échantillon', 'Ton module a largué des balises de prélèvement. Approche, puis maintiens Prélever.', s => +(Object.keys(s.sp).length > 0), { da: 6 }, 'r'],
   ['Analyse-le au laboratoire', "L'analyse démarre toute seule dès que le laboratoire est libre.", s => an(s), { da: 6, si: 200 }],
   ['Comprends les roches', 'Analyse 3 roches : tes mines produiront 10 % de plus. La liste est dans Vie.', s => an(s, 'r') / 3, { da: 15, fe: 600 }, 'r'],
-  ['Construis un arsenal', "Des machines de guerre rôdent encore dans ce système. Mieux vaut avoir les tiennes.", (s, a) => a.has('arsenal'), { fe: 600, si: 300 }],
+  ['Construis un arsenal', "Des machines de guerre rôdent encore dans ce système. Mieux vaut avoir les tiennes. Recherche : Armement, niveau 1.", (s, a) => a.has('arsenal'), { fe: 600, si: 300 }],
   ['Fabrique 4 traqueurs', 'Dans Armée. Ils patrouillent autour de la base et la défendent tout seuls.', s => tot(s, 'traqueur') / 4, { fe: 500, si: 300 }],
-  ['Installe une tourelle', 'À moins de 240 m du module, pour protéger le cœur de la base.', (s, a) => a.has('tourelle'), { fe: 700, gl: 150 }],
-  ['Construis un spatioport', 'Sans vaisseaux, pas de pillage.', (s, a) => a.has('spatioport'), { fe: 900, si: 500, gl: 200 }],
-  ['Fabrique une sonde et une barge', 'La sonde espionne, la barge débarque les troupes et rapporte le butin.', s => (Math.min(1, tot(s, 'sonde') + (s.n.vic ? 1 : 0)) + Math.min(1, tot(s, 'barge') + (s.n.vic ? 1 : 0))) / 2, { fe: 600, si: 400 }],
+  ['Installe une tourelle', 'Recherche : Armement, niveau 2. À moins de 240 m du module, pour protéger le cœur de la base.', (s, a) => a.has('tourelle'), { fe: 700, gl: 150 }],
+  ['Construis un spatioport', 'Sans vaisseaux, pas de pillage. Recherche : Propulsion, niveau 1.', (s, a) => a.has('spatioport'), { fe: 900, si: 500, gl: 200 }],
+  ['Fabrique une sonde et une barge', 'La sonde (Exploration 2) espionne, la barge (Propulsion 2) débarque les troupes et rapporte le butin.', s => (Math.min(1, tot(s, 'sonde') + (s.n.vic ? 1 : 0)) + Math.min(1, tot(s, 'barge') + (s.n.vic ? 1 : 0))) / 2, { fe: 600, si: 400 }],
   ['Pille un avant-poste', "Ouvre Système, choisis Kestrel, espionne-le puis attaque avec 6 traqueurs ou plus.", s => +((s.n.vic || 0) > 0), { fe: 1500, si: 1000, da: 15 }],
-  ['Envoie une équipe sur une lune', 'Dans Armée, section Lunes. Une barge et quelques traqueurs suffisent.', s => +((s.n.exp || 0) > 0 || s.fl.some(f => f.m === 'exp')), { da: 20, gl: 800 }],
+  ['Envoie une équipe sur une lune', 'Recherche : Exploration, niveau 3. Puis dans Armée, section Lunes : une barge et quelques traqueurs suffisent.', s => +((s.n.exp || 0) > 0 || s.fl.some(f => f.m === 'exp')), { da: 20, gl: 800 }],
   ['Repousse un raid', "Les Orphelins viendront. Ton laser aide la défense si tu es sur place.", s => +((s.n.def || 0) > 0), { fe: 1500, si: 1000, da: 15 }],
-  ['Fais venir des habitants', 'Construis des quartiers. Il faut 12 % d\'habitabilité.', (s, a) => a.has('quartiers'), { fe: 1200, gl: 600 }],
-  ['Forme 6 commandos', 'Ils tirent plus loin que les traqueurs, et aussi sur les barges.', s => tot(s, 'commando') / 6, { fe: 1200, si: 900 }],
-  ['Fabrique 2 chasseurs', 'Spatioport niveau 2. Ils ouvrent le ciel aux barges.', s => tot(s, 'chasseur') / 2, { fe: 2000, si: 1400, gl: 500 }],
+  ['Fais venir des habitants', 'Construis des quartiers. Il faut Peuple niveau 1 et 12 % d\'habitabilité.', (s, a) => a.has('quartiers'), { fe: 1200, gl: 600 }],
+  ['Forme 6 commandos', 'Ils tirent plus loin que les traqueurs, et aussi sur les barges. Recherche : Peuple et Armement, niveau 2.', s => tot(s, 'commando') / 6, { fe: 1200, si: 900 }],
+  ['Fabrique 2 chasseurs', 'Ils ouvrent le ciel aux barges. Recherche : Propulsion 3, Armement 2.', s => tot(s, 'chasseur') / 2, { fe: 2000, si: 1400, gl: 500 }],
   ['Analyse une plante', "Les premiers lichens apparaissent quand la vie atteint 5 %.", s => an(s, 'f'), { da: 25 }, 'f'],
-  ['Fabrique un colosse', 'Arsenal niveau 3.', s => tot(s, 'colosse'), { fe: 3000, si: 2200 }],
-  ["Lève l'écran de force", 'Recherche le champ de force au laboratoire.', (s, a) => a.has('ecran'), { fe: 5000, si: 4000 }],
+  ['Fabrique un colosse', 'Recherche : Robotique et Armement, niveau 3.', s => tot(s, 'colosse'), { fe: 3000, si: 2200 }],
+  ["Lève l'écran de force", 'Recherche : Défense et Énergie, niveau 3.', (s, a) => a.has('ecran'), { fe: 5000, si: 4000 }],
   ['Pille un avant-poste de niveau 6', 'Espionne avant. Chasseurs et colosses conseillés.', s => +((s.n.nmax || 0) >= 6), { da: 40, gl: 5000 }],
-  ['Lance un croiseur', 'Spatioport niveau 4. Il restera au-dessus de ta base.', s => tot(s, 'croiseur'), { fe: 12000, si: 9000, da: 40 }],
+  ['Lance un croiseur', 'Recherche : Propulsion 5, Armement 4. Il restera au-dessus de ta base.', s => tot(s, 'croiseur'), { fe: 12000, si: 9000, da: 40 }],
   ['Pille un avant-poste de niveau 10', 'Le Dernier Ordre a trouvé quelqu\'un à qui parler.', s => +((s.n.nmax || 0) >= 10), { da: 120, fe: 60000, si: 45000, gl: 30000 }],
-  ['Lance un cuirassé', 'Spatioport niveau 6. Sept cents mètres de blindage.', s => tot(s, 'cuirasse'), { fe: 20000, si: 15000, da: 60 }],
-  ['Construis une Arche', 'Spatioport niveau 8. Une armée entière dans son ventre.', s => tot(s, 'arche'), { da: 120, gl: 40000 }],
-  ['Réveille un Titan', 'Spatioport niveau 10 et la recherche Singularité.', s => tot(s, 'titan'), { da: 200 }]];
+  ['Lance un cuirassé', 'Recherche : Propulsion 7, Armement 6. Sept cents mètres de blindage.', s => tot(s, 'cuirasse'), { fe: 20000, si: 15000, da: 60 }],
+  ['Construis une Arche', 'Recherche : Propulsion 8, Défense 6. Une armée entière dans son ventre.', s => tot(s, 'arche'), { da: 120, gl: 40000 }],
+  ['Réveille un Titan', 'Recherche : Armement, Propulsion et Énergie, niveau 9.', s => tot(s, 'titan'), { da: 200 }]];

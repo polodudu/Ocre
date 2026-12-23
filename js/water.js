@@ -1,6 +1,6 @@
 // La mer et les lacs : surface, reflets du ciel et des montagnes, ecume, banquise
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao, mips } from './gl.js';
-import { COMMON, SHADOWS, HEIGHT } from './glsl.js';
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao, mips } from './gl.js?v=8e786680';
+import { COMMON, SHADOWS, HEIGHT } from './glsl.js?v=8e786680';
 export class Water {
   constructor() {
     const S = 512; this.nm = texture({ w: S, h: S, ifmt: gl.RGBA8, wrap: gl.REPEAT, mips: true, aniso: 8 }); const f = fbo(this.nm); target(f);

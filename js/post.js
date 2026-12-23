@@ -1,5 +1,5 @@
 // Image finale : lumiere debordante, rayons du soleil, exposition, rendu film
-import { gl, Prog, texture, fbo, msaa, target, fullscreen, FSV, bind, free, caps } from './gl.js';
+import { gl, Prog, texture, fbo, msaa, target, fullscreen, FSV, bind, free, caps } from './gl.js?v=8e786680';
 export class Post {
   constructor() {
     this.down = new Prog('flou-', FSV, `in vec2 vUv;out vec4 o;uniform sampler2D tP0;uniform vec4 uT;void main(){vec2 e=uT.xy;vec3 a=texture(tP0,vUv+e*vec2(-1.,-1.)).rgb+texture(tP0,vUv+e*vec2(1.,-1.)).rgb+texture(tP0,vUv+e*vec2(-1.,1.)).rgb+texture(tP0,vUv+e*vec2(1.,1.)).rgb;a*=.25;if(uT.w>0.){if(!all(lessThan(abs(a),vec3(6e4))))a=vec3(0.);a=min(a*uT.w,vec3(24.));float l=max(a.r,max(a.g,a.b));a*=smoothstep(.75,2.2,l)*.9+.02;}o=vec4(a,1.);}`);

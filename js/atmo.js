@@ -1,7 +1,7 @@
 // Atmosphere physique : elle change vraiment avec la pression, la poussiere et l'humidite
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, UBO } from './gl.js';
-import { FRAME, COMMON } from './glsl.js';
-import { clamp, lerp, smooth, mix3 } from './math.js';
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, UBO } from './gl.js?v=8e786680';
+import { FRAME, COMMON } from './glsl.js?v=8e786680';
+import { clamp, lerp, smooth, mix3 } from './math.js?v=8e786680';
 export const ATMO = `
 layout(std140) uniform Atmo{vec4 aRay;vec4 aDuS;vec4 aDuE;vec4 aDuG;vec4 aHz;vec4 aOz;vec4 aGeo;vec4 aGnd;vec4 aNight;vec4 aSun;};
 #define PI 3.14159265
@@ -66,6 +66,8 @@ export class Atmosphere {
     const f = smooth(-.012, .012, mu - mh); return o.map(x => Math.exp(-x) * f);
   }
   extinction() { const q = this.q; return [0, 1, 2].map(k => (q.ray[k] + q.dE[k] * 1.0 + q.hz * 1.08) / 1000); }
-  renderSky() { bind('tTrans', this.trans.t); bind('tMs', this.ms.t); target(this.sky.f); this.pS.use(); fullscreen(); bind('tSky', this.sky.t); target(this.amb.f); this.pA.use(); fullscreen(); bind('tAmb', this.amb.t); }
+  renderSky(h) { // h : moitie du ciel recalculee, -1 pour tout
+    bind('tTrans', this.trans.t); bind('tMs', this.ms.t); target(this.sky.f); if (h >= 0) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, h * 80, 256, 80); } this.pS.use(); fullscreen(); if (h >= 0) gl.disable(gl.SCISSOR_TEST); bind('tSky', this.sky.t); if (h === 1) return; target(this.amb.f); this.pA.use(); fullscreen(); bind('tAmb', this.amb.t);
+  }
   bind() { bind('tTrans', this.trans.t); bind('tMs', this.ms.t); bind('tSky', this.sky.t); bind('tAmb', this.amb.t); }
 }

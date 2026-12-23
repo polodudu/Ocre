@@ -1,9 +1,9 @@
 // Vue orbitale (la planete entiere) et carte du terrain, dessinees par la carte graphique
-import { gl, Prog, FSV, target, bind } from './gl.js';
-import { COMMON } from './glsl.js';
-import { clamp, lerp, smooth, norm, mix3, TAU } from './math.js';
-import { LAT, DEC } from './env.js';
-import { SANS } from './monde.js';
+import { gl, Prog, FSV, target, bind } from './gl.js?v=8e786680';
+import { COMMON } from './glsl.js?v=8e786680';
+import { clamp, lerp, smooth, norm, mix3, TAU } from './math.js?v=8e786680';
+import { LAT, DEC } from './env.js?v=8e786680';
+import { SANS } from './monde.js?v=8e786680';
 export class Views {
   pal = SANS; du = [.80, .46, .24];
   programs() {
@@ -57,7 +57,7 @@ void main(){vec2 s=vUv-.5;s.y=-s.y;vec2 p=uMp.xy+s*vec2(uAsp,1.)*uMp.z;vec3 bg=v
  vec2 mu=(p+2048.)/4096.;vec4 A=texture(tMaskA,mu),B=texture(tMaskB,mu),C=texture(tMaskC,mu);vec2 e=texture(tNorm,mu+.5/2048.).rg*2.-1.;e*=abs(e);vec3 N=vec3(e.x,sqrt(max(.02,1.-dot(e,e))),e.y);N.xz*=1.6;N=normalize(N);float h=hh(p);vec4 n1=texture(tNoise,p/47.),n2=texture(tNoise,p/337.+.2);
  vec3 c=mix(uTint[1],uTint[3],A.g*.8)*.25;c=mix(c,uTint[0]*.27,B.a);c=mix(c,uTint[7]*.32,B.b*.85);c=mix(c,uTint[8]*.25,smoothstep(-7.,-16.,h));float st=smoothstep(.80,.6,N.y);c=mix(c,mix(uTint[5],uTint[4],smoothstep(.35,.6,texture(tNoise,vec2(h/118.,.31)).r))*.25,st*.8);
  float ice=smoothstep(.42,.62,B.r*(.35+uWorld2.w*.75))*step(.02,uWorld2.w);c=mix(c,vec3(.62,.72,.80),ice);c=mix(c,vec3(.78,.82,.88),smoothstep(uWorld2.x,uWorld2.x+70.,h+n2.r*60.)*smoothstep(.5,.75,N.y));
- float th=1.10-uWorld.y*1.16;float gv=uWorld.y>0.?smoothstep(th,th+.16,B.g+texture(tInfl,mu).r*1.15+(n1.b-.5)*.24)*smoothstep(.5,.72,N.y):0.;c=mix(c,mix(uTint[12],uTint[13],smoothstep(.3,.7,uWorld.y))*.25,gv*.95);c=mix(c,vec3(.035,.075,.022),smoothstep(.35,.7,C.b)*uMisc.w*gv*.8);
+ float th=1.10-uWorld.y*1.16;float gv=uWorld.y>0.?smoothstep(th,th+.16,B.g+texture(tInfl,mu).r*1.15+(n1.b-.5)*.24)*smoothstep(.5,.72,N.y):0.;c=mix(c,mix(uTint[12],uTint[13],smoothstep(.3,.7,uWorld.y))*.25,gv*.95);c=mix(c,vec3(.022,.055,.016),smoothstep(.12,.55,texture(tInfl,mu).a)*uMisc.w*.9);
  vec3 L=normalize(vec3(-.55,.62,-.55));c*=.30+1.05*max(dot(N,L),0.);c*=mix(.55,1.,A.r);float sd=A.a*40.-8.+(1.-uWorld.z)*7.5;if(uWorld.z>0.)c=mix(c,vec3(.05,.17,.22),smoothstep(1.,-1.,sd));
  float dp=seaAt(p)-h;if(dp>0.){vec3 w=mix(vec3(.08,.30,.33),vec3(.012,.07,.14),sat(dp/26.));c=w*(.8+.3*N.x);c+=smoothstep(1.6,.0,dp)*.12;}
  float cl=abs(fract(h/20.)-.5);float fw=fwidth(h/20.);c*=1.-.16*smoothstep(fw*1.3,0.,.5-cl)*step(dp,0.);

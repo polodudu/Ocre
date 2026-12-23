@@ -1,5 +1,5 @@
 // Blocs GLSL communs a tous les materiaux
-import { DETAIL } from './detail.js';
+import { DETAIL } from './detail.js?v=8e786680';
 export const FRAME_FIELDS = [['uVP', 16], ['uView', 16], ['uProj', 16], ['uInvVP', 16], ['uShM', 32], ['uCam', 4], ['uKeyDir', 4], ['uKeyCol', 4], ['uSunDir', 4], ['uFog', 4], ['uMist', 4], ['uWorld', 4], ['uWorld2', 4], ['uWind', 4], ['uScan', 4], ['uShP', 4], ['uLamp', 4], ['uMisc', 4], ['uLake', 4], ['uBig', 4], ['uBigB', 4], ['uPL', 48]];
 export const FRAME = `
 layout(std140) uniform Frame{
@@ -14,7 +14,7 @@ layout(std140) uniform Frame{
  vec4 uWorld2; // altitude de neige, givre, poussiere, glace restante
  vec4 uWind;   // direction xz, force, rafale
  vec4 uScan;   // origine xz, rayon, force
- vec4 uShP;    // tailles de texel des cascades, distance max, actif
+ vec4 uShP;    // tailles de texel des cascades (la seconde negative : couche 2), distance max, nuages
  vec4 uLamp;   // lampe du casque, eclairs, -, -
  vec4 uMisc;   // nuit 0..1, qualite, temperature, foret
  vec4 uLake;   // lac du grand cratere : centre xz, rayon, niveau
@@ -66,8 +66,8 @@ export const TRAME = `float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2
 `;
 export const SHADOWS = SOLEIL + TRAME + `uniform sampler2DArrayShadow tShadow;
 float csm(vec3 wp,vec3 n){if(uShP.z<=0.)return 1.;vec3 v=wp-uCam.xyz;float d=length(v);if(d>uShP.z)return 1.;
- int c=d+(ign(gl_FragCoord.xy)-.5)*uShP.z*.06<uShP.z*.24?0:1;float tx=c==0?uShP.x:uShP.y;vec3 q=wp+n*tx*1.6+uKeyDir.xyz*tx*.8;vec4 s=uShM[c]*vec4(q,1.);vec3 p=s.xyz*.5+.5;if(any(lessThan(p.xy,vec2(.002)))||any(greaterThan(p.xy,vec2(.998))))return 1.;
- float o=1./2048.*(c==0?1.4:1.);float r=0.;for(int i=0;i<4;i++){vec2 e=vec2(i&1,i>>1)*2.-1.;e=vec2(e.x*.92-e.y*.39,e.x*.39+e.y*.92);r+=texture(tShadow,vec4(p.xy+e*o,float(c),p.z-.00035));}
+ int c=d+(ign(gl_FragCoord.xy)-.5)*uShP.z*.06<uShP.z*.24?0:1;float tx=c==0?uShP.x:abs(uShP.y);vec3 q=wp+n*tx*1.6+uKeyDir.xyz*tx*.8;vec4 s=uShM[c]*vec4(q,1.);vec3 p=s.xyz*.5+.5;if(any(lessThan(p.xy,vec2(.002)))||any(greaterThan(p.xy,vec2(.998))))return 1.;
+ float o=1./2048.*(c==0?1.4:1.);float r=0.;for(int i=0;i<4;i++){vec2 e=vec2(i&1,i>>1)*2.-1.;e=vec2(e.x*.92-e.y*.39,e.x*.39+e.y*.92);r+=texture(tShadow,vec4(p.xy+e*o,c==0?0.:uShP.y>0.?1.:2.,p.z-.00035));}
  r*=.25;return mix(r,1.,smoothstep(.8,1.,d/uShP.z));}
 float shadowAll(vec3 wp,vec3 n){float s=sunVis(wp);if(s>.01)s*=csm(wp,n)*cloudSh(wp)*bigSh(wp);return s;}
 `;

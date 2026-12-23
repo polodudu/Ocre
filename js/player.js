@@ -1,7 +1,7 @@
 // Joueur : commandes tactiles et clavier, marche, jetpack, nage, collisions, rover
-import { height, normalAt, noise } from './terrain.js';
-import { SOL } from './solids.js';
-import { clamp, damp, lerp, smooth, TAU } from './math.js';
+import { height, normalAt, noise } from './terrain.js?v=8e786680';
+import { SOL } from './solids.js?v=8e786680';
+import { clamp, damp, lerp, smooth, TAU } from './math.js?v=8e786680';
 const GRAV = 6.2; // un peu moins de deux tiers de la Terre
 export class Input {
   constructor(el) {
@@ -14,7 +14,7 @@ export class Input {
   }
   look(dx, dy, s) { this.lx += dx * s * this.sens; this.ly += dy * s * this.sens * (this.inv ? -1 : 1); }
   release() { this.touch.clear(); this.stick = null; this.mx = this.my = this.run = 0; this.drag = null; this.jump = this.act = false; this.k = {}; this.onStick && this.onStick(null); }
-  read() { const k = this.k; let x = this.mx, y = this.my, r = this.run; if (k.KeyW || k.KeyZ || k.ArrowUp) y = 1; if (k.KeyS || k.ArrowDown) y = -1; if (k.KeyA || k.KeyQ) x = -1; if (k.KeyD) x = 1; if (k.ArrowLeft) this.lx -= .03; if (k.ArrowRight) this.lx += .03; if (k.ShiftLeft) r = 1; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } const o = { x, y, run: r, lx: this.lx, ly: this.ly, jump: this.jump || !!k.Space, act: this.act || !!k.KeyE }; this.lx = this.ly = 0; return o; }
+  read(dt = 1 / 60) { const k = this.k; let x = this.mx, y = this.my, r = this.run; if (k.KeyW || k.KeyZ || k.ArrowUp) y = 1; if (k.KeyS || k.ArrowDown) y = -1; if (k.KeyA || k.KeyQ) x = -1; if (k.KeyD) x = 1; if (k.ArrowLeft) this.lx -= .03; if (k.ArrowRight) this.lx += .03; if (k.ShiftLeft) r = 1; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } const g = 1 - Math.exp(-dt * 34), o = { x, y, run: r, lx: this.lx * g, ly: this.ly * g, jump: this.jump || !!k.Space, act: this.act || !!k.KeyE }; this.lx -= o.lx; this.ly -= o.ly; return o; } // le doigt et l'ecran ne battent pas au meme rythme : le regard suit en 60 ms, sans a-coup
 }
 // obstacles : batiments + rochers + arbres
 export class World {
@@ -33,7 +33,7 @@ export class World {
   }
 }
 export class Player {
-  constructor(w) { this.w = w; this.p = [0, 0, 0]; this.v = [0, 0, 0]; this.yaw = 0; this.pitch = 0; this.ground = true; this.fuel = 1; this.cap = 1; this.bob = 0; this.eye = 1.72; this.roll = 0; this.land = 0; this.step = 0; this.drive = null; this.fov = 0; this.swim = false; this.dist = 0; this.kick = 0; }
+  constructor(w) { this.w = w; this.p = [0, 0, 0]; this.v = [0, 0, 0]; this.yaw = 0; this.pitch = 0; this.ground = true; this.fuel = 1; this.cap = 1; this.bob = 0; this.eye = 1.72; this.roll = 0; this.land = 0; this.step = 0; this.drive = null; this.fov = 0; this.swim = false; this.dist = 0; this.kick = 0; this.spd = 0; }
   place(x, z, yaw) { this.p = [x, this.w.floor(x, z, height(x, z)), z]; this.v = [0, 0, 0]; this.yaw = yaw; this.pitch = 0; }
   update(dt, i, fx) {
     this.yaw += i.lx; this.pitch = clamp(this.pitch - i.ly, -1.45, 1.45); if (this.drive) return this.driveStep(dt, i, fx);

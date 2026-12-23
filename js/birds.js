@@ -1,8 +1,8 @@
 // Oiseaux : arrivent quand la planete devient vraiment vivante
-import { gl, Prog } from './gl.js';
-import { COMMON } from './glsl.js';
-import { height } from './terrain.js';
-import { clamp, damp, TAU } from './math.js';
+import { gl, Prog } from './gl.js?v=8e786680';
+import { COMMON } from './glsl.js?v=8e786680';
+import { height } from './terrain.js?v=8e786680';
+import { clamp, damp, TAU } from './math.js?v=8e786680';
 const PER = 13;
 export class Birds {
   constructor() { this.f = []; this.t = 0; }
