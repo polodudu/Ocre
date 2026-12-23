@@ -1,8 +1,8 @@
 // Armee : troupes, vaisseaux, flottes, avant-postes des Orphelins, raids, pillage et reparations
-import { S, VITE, ev, hooks, totals, pay, can, best, has, mod, hab, dirty, cost, dur, busy, slots, manque, dit, PLUS, niv } from './game.js?v=84cfc7ae';
-import { B, START, RES } from './content.js?v=84cfc7ae';
-import { U, TROUPES, NAVIRES, resoudre, ecranHp, pwr } from './combat.js?v=84cfc7ae';
-import { rng, clamp } from './math.js?v=84cfc7ae';
+import { S, VITE, ev, hooks, totals, pay, can, best, has, mod, hab, dirty, cost, dur, busy, slots, manque, dit, PLUS, niv } from './game.js?v=620d4bff';
+import { B, START, RES } from './content.js?v=620d4bff';
+import { U, TROUPES, NAVIRES, resoudre, ecranHp, pwr } from './combat.js?v=620d4bff';
+import { rng, clamp } from './math.js?v=620d4bff';
 export const BASE_R = 62; // rayon de la base defendue, autour du module
 const G3 = ['fe', 'si', 'gl']; PLUS.push(() => ({ pop: Math.pow(1.1, niv('pe')) }));
 // ---------------------------------------------------------------- effectifs

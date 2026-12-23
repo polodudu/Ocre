@@ -1,5 +1,5 @@
 // Caractere de chaque planete : orbite, sol et particularite, tires au sort une fois pour toutes
-import { rng } from './math.js?v=84cfc7ae';
+import { rng } from './math.js?v=620d4bff';
 export const SOLS = {
   equilibre: { t: [1, 1, 1, 0], d: [.976, .868, .665], a: [.80, .46, .24], n: 'Sol équilibré', m: { fe: 1.08, si: 1.08, gl: 1.08 }, c: [1, 1, 1] },
   ferreux: { t: [1.45, .72, .46, .55], d: [.980, .835, .600], a: [.86, .40, .20], n: 'Sol ferreux', m: { fe: 1.35, si: .9 }, c: [1.05, .90, .80] },

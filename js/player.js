@@ -1,7 +1,7 @@
 // Joueur : commandes tactiles et clavier, marche, jetpack, nage, collisions, rover
-import { height, normalAt, noise } from './terrain.js?v=84cfc7ae';
-import { SOL } from './solids.js?v=84cfc7ae';
-import { clamp, damp, lerp, smooth, TAU } from './math.js?v=84cfc7ae';
+import { height, normalAt, noise } from './terrain.js?v=620d4bff';
+import { SOL } from './solids.js?v=620d4bff';
+import { clamp, damp, lerp, smooth, TAU } from './math.js?v=620d4bff';
 const GRAV = 6.2; // un peu moins de deux tiers de la Terre
 export class Input {
   constructor(el) {
@@ -39,13 +39,13 @@ export class Player {
   place(x, z, yaw) { this.p = [x, this.w.floor(x, z, height(x, z)), z]; this.v = [0, 0, 0]; this.yaw = yaw; this.pitch = 0; }
   update(dt, i, fx) {
     this.yaw += i.lx; this.pitch = clamp(this.pitch - i.ly, -1.45, 1.45); if (this.drive) return this.driveStep(dt, i, fx);
-    const p = this.p, v = this.v, fy = Math.cos(this.yaw), fx_ = Math.sin(this.yaw), sea = this.w.seaAt(p[0], p[2]); const h0 = height(p[0], p[2]); let g = this.w.floor(p[0], p[2], h0, p[1]); const depth = sea - g; this.swim = depth > 1.25 && p[1] < sea - 1.0;
+    const p = this.p, v = this.v, fy = Math.cos(this.yaw), fx_ = Math.sin(this.yaw), sea = this.w.seaAt(p[0], p[2]); const h0 = this.w.plat ? -99 : height(p[0], p[2]); let g = this.w.floor(p[0], p[2], h0, p[1]); const depth = sea - g; this.swim = depth > 1.25 && p[1] < sea - 1.0;
     const sp = (this.swim ? 2.4 : i.run ? 7.6 : 4.1) * (depth > .3 && !this.swim ? lerp(1, .5, clamp(depth / 1.2)) : 1), tx = (fx_ * i.y + fy * i.x) * sp, tz = (-fy * i.y + fx_ * i.x) * sp, ac = this.ground ? 11 : 2.6; v[0] = damp(v[0], tx, ac, dt); v[2] = damp(v[2], tz, ac, dt);
     // pente trop raide : on glisse
     if (this.ground && g - h0 < .05) { const n = normalAt(p[0], p[2]); if (n[1] < .62) { const k = (.62 - n[1]) * 46; v[0] += n[0] * k * dt * 3; v[2] += n[2] * k * dt * 3; const up = -(v[0] * n[0] + v[2] * n[2]); if (up > 0) { v[0] += n[0] * up * .9; v[2] += n[2] * up * .9; } } }
     const jet = i.jump && this.fuel > 0 && !this.swim; if (i.jump && this.ground && !this.pj) { v[1] = 3.9; this.ground = false; } this.pj = i.jump; this.jet = 0; if (jet && !this.ground) { v[1] = Math.min(6.4, v[1] + 15.5 * dt); this.fuel = Math.max(0, this.fuel - dt * .40 / this.cap); this.jet = 1; const s = 1.7; v[0] += fx_ * i.y * s * dt * 6; v[2] += -fy * i.y * s * dt * 6; const l = Math.hypot(v[0], v[2]); if (l > 13) { v[0] *= 13 / l; v[2] *= 13 / l; } } else if (this.ground || this.swim) this.fuel = Math.min(1, this.fuel + dt * .55);
     v[1] -= GRAV * dt; const ox = p[0], oz = p[2]; p[0] += v[0] * dt; p[2] += v[2] * dt; this.w.last = [ox, oz]; this.w.push(p, .42, p[1] + .5); const L = 2004; if (Math.abs(p[0]) > L || Math.abs(p[2]) > L) { p[0] = clamp(p[0], -L, L); p[2] = clamp(p[2], -L, L); this.edge = 1; } else this.edge = 0;
-    p[1] += v[1] * dt; g = this.w.floor(p[0], p[2], height(p[0], p[2]), p[1]); const fl = Math.max(g, sea - 1.45 + Math.sin(this.bob * .35) * .05); const float = sea - 1.45 > g; if (p[1] <= fl) { const imp = -v[1]; if (!this.ground && imp > 2.2 && !float) { this.land = Math.min(.30, imp * .032); fx && fx.land && fx.land(p, imp); } p[1] = float ? damp(p[1], fl, 6, dt) : fl; v[1] = Math.max(0, v[1]); this.ground = true; } else if (this.ground && p[1] - fl < .55 && v[1] <= 0) p[1] = fl; else this.ground = false;
+    p[1] += v[1] * dt; g = this.w.floor(p[0], p[2], this.w.plat ? -99 : height(p[0], p[2]), p[1]); const fl = Math.max(g, sea - 1.45 + Math.sin(this.bob * .35) * .05); const float = sea - 1.45 > g; if (p[1] <= fl) { const imp = -v[1]; if (!this.ground && imp > 2.2 && !float) { this.land = Math.min(.30, imp * .032); fx && fx.land && fx.land(p, imp); } p[1] = float ? damp(p[1], fl, 6, dt) : fl; v[1] = Math.max(0, v[1]); this.ground = true; } else if (this.ground && p[1] - fl < .55 && v[1] <= 0) p[1] = fl; else this.ground = false;
     this.cy = this.ground && this.cy !== undefined ? clamp(damp(this.cy, p[1], 17, dt), p[1] - .45, p[1] + .45) : p[1]; // le regard amortit les marches
     const mv = Math.hypot(p[0] - ox, p[2] - oz); this.dist += mv; const spd = mv / Math.max(dt, 1e-4); if (this.ground && spd > .4) { this.bob += mv * (i.run ? 1.55 : 1.95); const st = Math.floor(this.bob / Math.PI); if (st !== this.step) { this.step = st; fx && fx.step && fx.step(p, i.run, this.swim, depth); } } else this.bob += dt * .4;
     this.land = damp(this.land, 0, 7, dt); this.spd = damp(this.spd || 0, this.ground ? Math.min(spd, 8) : 0, 8, dt); this.roll = damp(this.roll, -i.x * .012 * Math.min(1, spd / 4), 6, dt); this.fov = damp(this.fov, (i.run && spd > 5 ? 5 : 0) + (this.jet ? 4 : 0), 4, dt);

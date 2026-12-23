@@ -1,6 +1,6 @@
 // Relief fin du sol et des parois : motifs calcules une fois au chargement, partages par la carte graphique et le processeur
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, mips, bind } from './gl.js?v=84cfc7ae';
-import { clamp, smooth } from './math.js?v=84cfc7ae';
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, mips, bind } from './gl.js?v=620d4bff';
+import { clamp, smooth } from './math.js?v=620d4bff';
 export const TILE = 64, WIDE = 410, DS = 1024, CS = 256, WS = 512;
 export const AMP = [.13, .40, .13, .34], AMW = [.35, .42, .55, 1.05]; // metres : pierres, dalles, rides, bosses (fin puis large)
 const CAR = 28; // metres par motif de paroi

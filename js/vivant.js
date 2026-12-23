@@ -1,16 +1,16 @@
 // Les habitants en 3D : des squelettes qui posent vraiment leurs pattes sur le terrain, un village qui grandit, et chacun ses occupations
-import { gl, Prog, texture, bind, buffer, vao } from './gl.js?v=84cfc7ae';
-import { COMMON, FRAME, SHADOWS } from './glsl.js?v=84cfc7ae';
-import { packed, image } from './data.js?v=84cfc7ae';
-import { clamp, damp, lerp, smooth, TAU, ballIn, rng } from './math.js?v=84cfc7ae';
-import { B, DEP, POI } from './content.js?v=84cfc7ae';
-import { espece, NID } from './peuple.js?v=84cfc7ae';
+import { gl, Prog, texture, bind, buffer, vao } from './gl.js?v=620d4bff';
+import { COMMON, FRAME, SHADOWS } from './glsl.js?v=620d4bff';
+import { packed, image } from './data.js?v=620d4bff';
+import { clamp, damp, lerp, smooth, TAU, ballIn, rng } from './math.js?v=620d4bff';
+import { B, DEP, POI } from './content.js?v=620d4bff';
+import { espece, NID } from './peuple.js?v=620d4bff';
 const MAX = 48, MAISONS = 34;
 // allure, longueur et hauteur de pas, bras, matiere (chair, lueur) de chaque peuple
 const SP = {
-  echa: { v: 1.7, pas: .62, haut: .34, dur: .50, tilt: .25, seq: 1, m: [.55, 1.1], mm: [.15, 1.3], porte: [[1.72, 1.2]], yeux: 2.4, r: 1.0, pose: .5, R: 2.9 },
-  naut: { v: 1.25, pas: .34, haut: .17, dur: .36, tilt: .5, seq: 6, m: [.8, 1.2], mm: [.5, 1.3], yeux: 1.25, r: 1.1, pose: .35, R: 3.1 },
-  grav: { v: 1.15, pas: .40, haut: .16, dur: .44, tilt: .8, seq: 4, m: [.12, 1.5], mm: [0, 1.6], yeux: 1.25, r: 1.15, pose: .3, R: 2.9 } };
+  echa: { v: 1.7, pas: .62, haut: .34, dur: .50, tilt: .25, seq: 1, m: [.55, 1.1], mm: [.15, 1.3], porte: [[1.72, 1.2]], yeux: 2.4, r: 1.0, pose: .5, R: 2.9, bas: .92 },
+  naut: { v: 1.25, pas: .34, haut: .17, dur: .36, tilt: .5, seq: 6, m: [.8, 1.2], mm: [.5, 1.3], yeux: 1.25, r: 1.1, pose: .35, R: 3.1, bas: .36 },
+  grav: { v: 1.15, pas: .40, haut: .16, dur: .44, tilt: .8, seq: 4, m: [.12, 1.5], mm: [0, 1.6], yeux: 1.25, r: 1.15, pose: .3, R: 2.9, bas: .46 } };
 const PEAU = `layout(location=0) in vec3 aPos;layout(location=1) in float aOb;layout(location=2) in vec2 aUV;layout(location=3) in vec4 aOs;uniform vec3 uS,uO;uniform highp sampler2D tInst;uniform int uBase,uNb;uniform vec3 uMain;
 vec4 os(int i){return texelFetch(tInst,ivec2(i,uBase+gl_InstanceID),0);}
 void peau(out vec3 w,out vec4 a,out vec4 b,out vec4 c){vec4 q=vec4(aPos*uS+uO,1.);int i=int(aOs.x+.5)*3,j=int(aOs.y+.5)*3;float k=aOs.z/255.;a=os(i);b=os(i+1);c=os(i+2);if(k>0.&&i!=j){a=mix(a,os(j),k);b=mix(b,os(j+1),k);c=mix(c,os(j+2),k);}
@@ -56,7 +56,12 @@ export class Vivant {
     const x = K.e.ix, P = []; for (let i = 0; x['p' + i] !== undefined; i++) { const f = x['p' + i], a = K.e.os[f], c = K.e.os[f + 1], ft = x['f' + i]; P.push({ f, ft, l1: a[6], l2: c[6], h: [a[0], a[1], a[2]], g: [c[0], c[1], c[2]], p: [c[8], c[9], c[10]], q: ft === undefined ? [f + 2, f + 3] : null }); } K.P = P; K.ok = 1; return K;
   }
   // ---------------------------------------------------------------- village
-  place(W, co, essai) { // appele quand la base ou la population change
+  salle(c) { // c : { n, ob, postes } la salle ou l'on vient d'entrer, null pour ressortir
+    const Q = ['A', 'M', 'C', 'ob', 'J', 'V', 'nid', 'co', 'n']; if (this.dd) { this.dd.A = this.A; for (const k of Q) this[k] = this.dh[k]; this.dd = this.dh = null; } if (!c) return; this.dh = {}; for (const k of Q) this.dh[k] = this[k]; this.dd = c; this.M = []; this.vm.length = 0; this.C = [0, 0]; this.ob = c.ob; this.J = []; this.V = {}; this.nid = null; this.co = { n: c.n, so: 0 }; this.A = c.A || []; this.n = 0;
+    if (!c.A) for (let i = 0; i < c.n; i++) { const a = this.naitre(i), p = c.postes[(i * 5 + 1) % c.postes.length]; a.x = p[0]; a.z = p[1]; a.y = 0; a.yaw = Math.atan2(p[2] - p[0], p[3] - p[1]); a.act = p[4] === 'repos' ? 3 : i % 3 ? 1 : 0; a.att = 3 + i * 1.7; a.vers = [p[2], p[3]]; this.A.push(a); }
+  }
+  place(W, co) { // appele quand la base ou la population change
+    if (this.dd) { const c = this.dd; this.salle(null); const r = this.place(W, co); this.salle(c); return r; }
     const e = co || W.nid ? espece(W.pl, co) : espece(W.pl, null); this.W = W; this.co = co; if (e !== this.esp) { this.esp = e; this.A.length = 0; } this.charge(e); const gy = this.o.gy, L = []; const Qs = W.b.filter(b => b.k === 'quartiers' && b.lv), nM = co ? Math.min(MAISONS, Math.ceil(Math.floor(co.n) / 5)) : 0;
     this.ob = W.b.map(b => [b.x, b.z, (B[b.k] || { r: 4 }).r + .9]); this.ob.push([this.o.START[0], this.o.START[1], 5.5]); const O = [...W.b.map(b => [b.x, b.z, (B[b.k] || { r: 4 }).r + 4.4]), [this.o.START[0], this.o.START[1], 11], ...DEP.map(d => [d.x, d.z, 17]), ...POI.filter(p => p.r > 1.2).map(p => [p.x, p.z, p.r + 5])];
     const c0 = Qs[0]; this.C = c0 ? [c0.x, c0.z] : this.o.START; for (let i = 0, k = 0; Qs.length && L.length < nM && i < 700; i++) { const q = Qs[i % Qs.length], j = Math.floor(i / Qs.length), r = 15 + 3.05 * Math.sqrt(j * 3.1), a = q.ry + .7 + j * 2.39996, x = q.x + Math.sin(a) * r, z = q.z + Math.cos(a) * r; if (r > 95) break; let ok = 1; for (const o of O) if ((o[0] - x) * (o[0] - x) + (o[1] - z) * (o[1] - z) < o[2] * o[2]) { ok = 0; break; } if (ok) for (const m of L) if (Math.hypot(m.x - x, m.z - z) < 8.8) { ok = 0; break; } if (!ok) continue; let lo = 1e9, hi = -1e9, s = 0; for (let n = 0; n < 8; n++) { const h = gy(x + Math.cos(n * .785) * 2.7, z + Math.sin(n * .785) * 2.7); lo = Math.min(lo, h); hi = Math.max(hi, h); s += h / 8; } if (hi - lo > 1.25 || lo < 1.4) continue; const w = Math.sin(k * 7.7 + 1.3); L.push({ k: 'maison', x, z, y: lo + (s - lo) * .35, ry: Math.atan2(q.x - x, q.z - z) + w * .55, s: .92 + .16 * Math.abs(w), g: k++ }); }
@@ -71,7 +76,8 @@ export class Vivant {
   }
   // choisir ou aller
   choisir(a, nuit, danger) {
-    const R = Math.random, M = this.M, chez = M.length ? M[a.i % M.length] : null; if ((danger || (nuit > .55 && a.tot < .86)) && chez) { a.but = { x: chez.x + Math.sin(chez.ry) * 3.3 * chez.s, z: chez.z + Math.cos(chez.ry) * 3.3 * chez.s, k: 'maison', vite: danger ? 1.7 : 1 }; return; }
+    const R = Math.random; if (this.dd) { const P = this.dd.postes; let p = P[Math.floor(R() * P.length)]; for (let k = 0; k < 6 && this.A.some(b => b !== a && Math.hypot((b.but ? b.but.x : b.x) - p[0], (b.but ? b.but.z : b.z) - p[1]) < 1.6); k++) p = P[Math.floor(R() * P.length)]; a.but = { x: p[0], z: p[1], k: p[4] || 'travail', bx: p[2], bz: p[3], vite: .85 }; return; }
+    const M = this.M, chez = M.length ? M[a.i % M.length] : null; if ((danger || (nuit > .55 && a.tot < .86)) && chez) { a.but = { x: chez.x + Math.sin(chez.ry) * 3.3 * chez.s, z: chez.z + Math.cos(chez.ry) * 3.3 * chez.s, k: 'maison', vite: danger ? 1.7 : 1 }; return; }
     let u = (a.i * .618034) % 1, j = null; for (const [k, p] of this.J) { if (u < p) { j = k; break; } u -= p; } if (j && R() < .74) { const L = this.V[j], b = L[(a.i + (R() < .25 ? 1 : 0)) % L.length], r = (B[b.k] || { r: 4 }).r + 1.7 + R() * .8, w = R() * TAU; if (Math.hypot(b.x - this.C[0], b.z - this.C[1]) < 330) { a.but = { x: b.x + Math.sin(w) * r, z: b.z + Math.cos(w) * r, k: 'travail', bx: b.x, bz: b.z, vite: 1 }; return; } }
     if (chez && R() < .3) { const m = M[Math.floor(R() * M.length)]; a.but = { x: m.x + Math.sin(m.ry) * 4.4, z: m.z + Math.cos(m.ry) * 4.4, k: 'visite', bx: m.x, bz: m.z, vite: .8 }; return; }
     const w = R() * TAU, d = 9 + R() * 34; a.but = { x: this.C[0] + Math.sin(w) * d, z: this.C[1] + Math.cos(w) * d, k: 'flane', vite: .72 };
@@ -84,13 +90,13 @@ export class Vivant {
       if (a.sal > 0) { a.sal -= dt; a.sp = damp(a.sp, 0, 8, dt); }
       else if (!a.but) { a.sp = damp(a.sp, 0, 6, dt); if ((a.att -= dt) < 0 || (c.danger && a.att < 90)) { a.act = 0; this.choisir(a, c.nuit, c.danger); } }
       let but = a.sal > 0 ? null : a.but, vy = 0; if (but) {
-        let x = but.x - a.x, z = but.z - a.z; const d = Math.sqrt(x * x + z * z) || 1e-6; if (c.danger && but.k !== 'maison') a.but = null; if (d < .7 || (a.blo || 0) > 5) { a.blo = 0; if (but.k === 'maison') { a.dedans = 1; a.but = null; continue; } a.act = but.k === 'travail' ? 1 : but.k === 'visite' ? 2 : 0; a.att = but.k === 'travail' ? 9 + Math.random() * 20 : 2 + Math.random() * 7; a.vers = but.bx === undefined ? null : [but.bx, but.bz]; a.but = null; }
+        let x = but.x - a.x, z = but.z - a.z; const d = Math.sqrt(x * x + z * z) || 1e-6; if (c.danger && but.k !== 'maison') a.but = null; if (d < .7 || (a.blo || 0) > 5) { a.blo = 0; if (but.k === 'maison') { a.dedans = 1; a.but = null; continue; } a.act = but.k === 'travail' ? 1 : but.k === 'visite' ? 2 : but.k === 'repos' ? 3 : 0; a.att = but.k === 'repos' ? 40 + Math.random() * 60 : but.k === 'travail' ? 9 + Math.random() * 20 : 2 + Math.random() * 7; a.vers = but.bx === undefined ? null : [but.bx, but.bz]; a.but = null; }
         else { x /= d; z /= d; let ex = x, ez = z; for (let k = 0; k < O.length + this.M.length; k++) { const o = k < O.length ? O[k] : this.M[k - O.length], ox = (k < O.length ? o[0] : o.x) - a.x, oz = (k < O.length ? o[1] : o.z) - a.z, r = (k < O.length ? o[2] : s.R * o.s) + .5, q = ox * ox + oz * oz, D = r + 3.4; if (q > D * D) continue; const l = Math.sqrt(q) || 1e-6, av = (ox * x + oz * z) / l; if (l < r) { a.x -= ox / l * (r - l) * Math.min(1, dt * 6); a.z -= oz / l * (r - l) * Math.min(1, dt * 6); } if (av > 0 && l < d + r * .4) { const c2 = ox * z - oz * x, sg = Math.abs(c2) < .25 ? (i % 2 ? 1 : -1) : -Math.sign(c2), w = clamp((D - l) / 3.4) * av * 1.9; ex += -oz / l * -sg * w; ez += ox / l * -sg * w; } }
           if (dj < 2.1) { ex -= dx / dj * 1.6; ez -= dz / dj * 1.6; } let da = Math.atan2(ex, ez) - a.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); const tour = clamp(da * 3.2, -1.7, 1.7); a.yaw += tour * dt; const vt = a.v * but.vite * a.s * clamp(1.15 - Math.abs(da) * .75, .12, 1) * clamp(d / 1.2 + .15); a.sp = damp(a.sp, vt, 3.5, dt); const x0 = a.x, z0 = a.z; a.x += Math.sin(a.yaw) * a.sp * dt; a.z += Math.cos(a.yaw) * a.sp * dt; vy = tour; a.pr = (a.pr || 0) + Math.hypot(a.x - x0, a.z - z0); if (d < (a.dm || 1e9) - .4) { a.dm = d; a.blo = 0; } else a.blo = (a.blo || 0) + dt * .5; if (a.blo === 0 && !a.but) a.dm = 1e9; } if (!a.but) { a.dm = 1e9; a.blo = 0; }
       }
-      const jou = a.sal > 0 || (!but && dj < 5.5); if (!but && (jou || a.vers)) { let da = Math.atan2((jou ? c.p[0] : a.vers[0]) - a.x, (jou ? c.p[2] : a.vers[1]) - a.z) - a.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > .3) { vy = clamp(da * 2, -1.1, 1.1); a.yaw += vy * dt; } }
+      const jou = a.sal > 0 || (!but && dj < 5.5 && a.act !== 3); if (!but && (jou || a.vers)) { let da = Math.atan2((jou ? c.p[0] : a.vers[0]) - a.x, (jou ? c.p[2] : a.vers[1]) - a.z) - a.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > .3) { vy = clamp(da * 2, -1.1, 1.1); a.yaw += vy * dt; } }
       for (let k = 0; k < i; k++) { const b = A[k]; if (b.dedans) continue; const x = a.x - b.x, z = a.z - b.z, q = x * x + z * z, r = s.r * 1.5; if (q < r * r && q > 1e-6) { const l = Math.sqrt(q), m = (r - l) * .5 * Math.min(1, dt * 4); a.x += x / l * m; a.z += z / l * m; b.x -= x / l * m; b.z -= z / l * m; } }
-      let ty = 0, tp = 0; if (dj < 9 && (a.sal > 0 || !but)) { ty = Math.atan2(dx, dz) - a.yaw; ty = clamp(Math.atan2(Math.sin(ty), Math.cos(ty)), -.9, .9); tp = clamp(Math.atan2(c.p[1] + 1.6 - a.y - s.yeux * a.s, dj) * -1, -.6, .5); } else { ty = Math.sin(a.g * .37 + i) * .35 * (but ? .4 : 1); tp = a.act === 1 ? .28 : Math.sin(a.g * .23 + i * 2) * .08; } a.ry = damp(a.ry, ty, 3.2, dt); a.rp = damp(a.rp, tp, 3.2, dt);
+      let ty = 0, tp = 0; if (dj < 9 && (a.sal > 0 || !but) && !(a.act === 3 && a.sal <= 0)) { ty = Math.atan2(dx, dz) - a.yaw; ty = clamp(Math.atan2(Math.sin(ty), Math.cos(ty)), -.9, .9); tp = clamp(Math.atan2(c.p[1] + 1.6 - a.y - s.yeux * a.s, dj) * -1, -.6, .5); } else if (a.act === 3 && !but) { tp = .42 + .03 * Math.sin(a.g * .8); } else { ty = Math.sin(a.g * .37 + i) * .35 * (but ? .4 : 1); tp = a.act === 1 ? .28 : Math.sin(a.g * .23 + i * 2) * .08; } a.ry = damp(a.ry, ty, 3.2, dt); a.rp = damp(a.rp, tp, 3.2, dt);
       if (dj > 60 && (fr + i) % (dj > 110 ? 4 : 2)) { a.dr = (a.dr || 0) + dt; continue; } this.pattes(a, K, s, Math.min(.12, dt + (a.dr || 0)), gy); a.dr = 0; this.squelette(a, K, s);
     }
   }
@@ -98,13 +104,13 @@ export class Vivant {
     const P = K.P, n = P.length, C = Math.cos(a.yaw), S = Math.sin(a.yaw), z0 = a.s; if (!a.L) { a.L = P.map(p => { const x = a.x + z0 * (C * p.p[0] + S * p.p[2]), z = a.z + z0 * (-S * p.p[0] + C * p.p[2]); return { x, y: gy(x, z), z, ox: x, oy: 0, oz: z, tx: x, ty: 0, tz: z, t: -1, w: a.yaw, w0: a.yaw }; }); a.m = a.m || new Float32Array(K.W * 4); a.by = a.y; a.bob = 0; }
     const vx = S * a.sp, vz = C * a.sp, dur = s.dur / (1 + .35 * clamp(a.sp / s.v - .8, 0, 1)), av = dur * (s.seq === 1 ? 1.35 : .95), L = a.L, tr = a.sp > .12 ? s.pas * z0 * .5 : .13; let enl = 0, py = 0, pire = -1, pd = 0; for (let i = 0; i < n; i++) if (L[i].t >= 0) enl++;
     for (let i = 0; i < n; i++) { const p = P[i], l = L[i], hx = a.x + z0 * (C * p.p[0] + S * p.p[2]), hz = a.z + z0 * (-S * p.p[0] + C * p.p[2]); if (l.t >= 0) { l.t += dt / dur; if (l.t < .7) { l.tx = hx + vx * av; l.tz = hz + vz * av; } const u = Math.min(1, l.t), e = u * u * (3 - 2 * u); l.ty = gy(l.tx, l.tz); l.x = lerp(l.ox, l.tx, e); l.z = lerp(l.oz, l.tz, e); l.y = lerp(l.oy, l.ty, e) + Math.sin(Math.PI * u) * s.haut * z0 * clamp(.35 + a.sp / s.v); l.w = l.w0 + Math.atan2(Math.sin(a.yaw - l.w0), Math.cos(a.yaw - l.w0)) * e; if (u >= 1) { l.t = -1; l.y = l.ty; } } else { const x = hx - l.x, z = hz - l.z, d = Math.sqrt(x * x + z * z) + Math.abs(Math.sin((a.yaw - l.w) * .5)) * .35; if (d > tr && d > pd) { const v1 = L[(i + 1) % n], v2 = L[(i + n - 1) % n], libre = s.seq === 1 ? !enl : s.seq === 6 ? v1.t < 0 && v2.t < 0 : L[i ^ 1].t < 0 && L[(i + 2) % 4].t < 0; if (libre || d > s.pas * z0 * 2.4) { pd = d; pire = i; if (s.seq === 6) { this.leve(l); enl++; pd = 0; pire = -1; } } } } py += (l.t >= 0 ? l.ty : l.y) / n; }
-    if (pire >= 0) this.leve(L[pire]); a.y = py; a.by = damp(a.by, py, 9, dt); const f = L[0].y + (L[1] ? L[1].y : 0), r = L[n - 1].y + L[n - 2].y; if (s.seq !== 1) a.pi = damp(a.pi, clamp((f - r) * .5 / (1.0 * z0), -.5, .5) * s.tilt, 4, dt); a.bob = damp(a.bob, enl ? 1 : 0, 8, dt);
+    if (pire >= 0) this.leve(L[pire]); a.y = py; a.by = damp(a.by, py, 9, dt); const f = L[0].y + (L[1] ? L[1].y : 0), r = L[n - 1].y + L[n - 2].y; if (s.seq !== 1) a.pi = damp(a.pi, clamp((f - r) * .5 / (1.0 * z0), -.5, .5) * s.tilt, 4, dt); a.bob = damp(a.bob, enl ? 1 : 0, 8, dt); a.bas = damp(a.bas || 0, a.act === 3 && !a.but && !(a.sal > 0) ? 1 : 0, 1.6, dt);
   }
   leve(l) { l.t = 0; l.ox = l.x; l.oy = l.y; l.oz = l.z; l.w0 = l.w; }
   squelette(a, K, s) {
     const M = a.m, z = a.s, E = K.e, ix = E.ix, T = a.g, C = Math.cos(a.yaw), S = Math.sin(a.yaw), roul = Math.sin(T * 1.3 + a.i) * .012 + Math.sin(a.pr * 3.1 || 0) * .03 * clamp(a.sp / s.v), cp = Math.cos(-a.pi), sp = Math.sin(-a.pi), cr = Math.cos(roul), sr = Math.sin(roul), R = RB;
     R[0] = C * cr + S * sp * sr; R[1] = -C * sr + S * sp * cr; R[2] = S * cp; R[3] = cp * sr; R[4] = cp * cr; R[5] = -sp; R[6] = -S * cr + C * sp * sr; R[7] = S * sr + C * sp * cr; R[8] = C * cp;
-    const px = a.x, py = a.by + (Math.sin(T * 1.9 + a.i * 2) * .012 - a.bob * .025 - (a.act === 1 ? .05 + .04 * Math.sin(T * 4) : 0)) * z, pz = a.z; for (let j = 0; j < 3; j++) { M[j] = R[j] * z; M[4 + j] = R[3 + j] * z; M[8 + j] = R[6 + j] * z; } M[3] = PX = px; M[7] = PY = py; M[11] = PZ = pz; PK = z;
+    const px = a.x, py = a.by + (Math.sin(T * 1.9 + a.i * 2) * .012 - a.bob * .025 - (a.bas || 0) * s.bas - (a.act === 1 ? .05 + .04 * Math.sin(T * 4) : 0)) * z, pz = a.z; for (let j = 0; j < 3; j++) { M[j] = R[j] * z; M[4 + j] = R[3 + j] * z; M[8 + j] = R[6 + j] * z; } M[3] = PX = px; M[7] = PY = py; M[11] = PZ = pz; PK = z;
     // tete, cou, manteau
     if (ix.cou !== undefined) { const c = E.os[ix.cou], h = E.os[ix.cou + 1], o = Math.sin(T * 1.1 + a.i) * .04 + clamp(a.sp / s.v) * .10; tourne(M, ix.cou * 12, 0, c[0], c[1], c[2], a.ry * .45, o + a.rp * .3, 0); tourne(M, (ix.cou + 1) * 12, ix.cou * 12, h[0], h[1], h[2], a.ry * .6, a.rp * .7 - o, Math.sin(T * .7 + a.i * 3) * .10); }
     if (ix.tete !== undefined) { const h = E.os[ix.tete]; tourne(M, ix.tete * 12, 0, h[0], h[1], h[2], a.ry * .8, a.rp * .8 + Math.sin(T * 1.2 + a.i) * .03, Math.sin(T * .6 + a.i) * .05); }

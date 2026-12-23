@@ -1,8 +1,8 @@
 // Etat visuel du monde : heure, meteo, et traduction de la terraformation en ciel, eau, vie
-import { gl, UBO } from './gl.js?v=84cfc7ae';
-import { FRAME_FIELDS } from './glsl.js?v=84cfc7ae';
-import { SANS, teindre } from './monde.js?v=84cfc7ae';
-import { clamp, lerp, smooth, norm, mix3, mat, persp, viewFrom, mul, invert, cross, TAU } from './math.js?v=84cfc7ae';
+import { gl, UBO } from './gl.js?v=620d4bff';
+import { FRAME_FIELDS } from './glsl.js?v=620d4bff';
+import { SANS, teindre } from './monde.js?v=620d4bff';
+import { clamp, lerp, smooth, norm, mix3, mat, persp, viewFrom, mul, invert, cross, TAU } from './math.js?v=620d4bff';
 export const DAY = 1440; // secondes reelles par jour de la planete
 export const LAT = 27 * Math.PI / 180, DEC = -12 * Math.PI / 180;
 const H0 = Math.acos(-Math.tan(LAT) * Math.tan(DEC)) / TAU * 24; export const RISE = 12 - H0, SETS = 12 + H0; // lever et coucher du soleil
@@ -46,6 +46,10 @@ export class Env {
   camera(pos, yaw, pitch, roll, fov, asp, near = .18) {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); const f = [sy * cp, sp, -cy * cp]; let r = [cy, 0, sy]; let u = cross(r, f); if (roll) { const c = Math.cos(roll), s = Math.sin(roll), r2 = r.map((x, i) => x * c + u[i] * s); u = u.map((x, i) => x * c - r[i] * s); r = r2; }
     this.pos = pos; this.fwd = f; this.right = r; this.up = u; this.fov = fov; this.asp = asp; viewFrom(this.view, r, u, f.map(x => -x), pos); persp(this.proj, fov, asp, near, 46000); mul(this.vp, this.proj, this.view); invert(this.ivp, this.vp);
+  }
+  dans() { // la meme image, mais entre quatre murs : pas de soleil, pas d'air, une lumiere qui tombe du plafond
+    const U = this.ubo; U.set('uVP', this.vp); U.set('uView', this.view); U.set('uProj', this.proj); U.set('uInvVP', this.ivp); U.set('uShM', this.sh.m); U.set('uCam', [...this.pos, this.time % 3600]); U.set('uKeyDir', [...this.keyDir, 1]); U.set('uKeyCol', [...this.keyCol, this.expo]); U.set('uSunDir', [0, 1, 0, 1]); U.set('uFog', [1e-7, 1e-7, 1e-7, 0]); U.set('uMist', [0, -1e4, 1, 0]); U.set('uWorld', [-900, 0, 0, 0]); U.set('uWorld2', [2e4, 0, 0, 0]);
+    U.set('uWind', [1, 0, 0, 1]); U.set('uScan', [0, 0, 0, 0]); U.set('uShP', [this.sh.p[0], this.sh.p[1], this.sh.p[2], 0]); U.set('uLamp', [0, 0, 0, 0]); U.set('uMisc', [0, 1, 20, 0]); U.set('uPL', this.pl); U.set('uLake', [0, 0, 0, -900]); U.set('uBig', [0, 0, 0, 0]); U.set('uBigB', [0, 0, 0, 0]); U.up();
   }
   upload(ext) {
     const U = this.ubo, o = this.o; U.set('uVP', this.vp); U.set('uView', this.view); U.set('uProj', this.proj); U.set('uInvVP', this.ivp); U.set('uShM', this.sh.m); U.set('uCam', [...this.pos, this.time % 3600]);

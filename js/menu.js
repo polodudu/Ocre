@@ -1,11 +1,11 @@
 // Menu : tout ce qui n'a pas besoin de rester a l'ecran pendant qu'on joue
-import { S, best, busy, slots, hab, stage, objective, objective2, objective3, niv, can, bcost, lab, totals } from './game.js?v=84cfc7ae';
-import { ARMEE, BR, NIV, RES, STAGES } from './content.js?v=84cfc7ae';
-import { SITES } from './vie.js?v=84cfc7ae';
-import * as Lg from './ligne.js?v=84cfc7ae';
-import * as Wr from './guerre.js?v=84cfc7ae';
-import * as Col from './colonie.js?v=84cfc7ae';
-import { $, icon, nf, tf, hm, listCost, momt, dial, turnDial } from './ui.js?v=84cfc7ae';
+import { S, best, busy, slots, hab, stage, objective, objective2, objective3, niv, can, bcost, lab, totals } from './game.js?v=620d4bff';
+import { ARMEE, BR, NIV, RES, STAGES } from './content.js?v=620d4bff';
+import { SITES } from './vie.js?v=620d4bff';
+import * as Lg from './ligne.js?v=620d4bff';
+import * as Wr from './guerre.js?v=620d4bff';
+import * as Col from './colonie.js?v=620d4bff';
+import { $, icon, nf, tf, hm, listCost, momt, dial, turnDial } from './ui.js?v=620d4bff';
 const s_ = n => n > 1 ? 's' : '';
 export class Menu {
   constructor(on, ui) { this.on = on; this.ui = ui; const E = $('accueil'); E.addEventListener('pointerdown', e => e.stopPropagation()); E.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; e.stopPropagation(); on.sound('tap'); this.va(b.dataset.m); }); }

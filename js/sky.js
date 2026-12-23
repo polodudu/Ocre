@@ -1,8 +1,8 @@
 // Fond du ciel : soleil, anneaux de debris, lunes, etoiles, nuages volumetriques calcules petit a petit
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao } from './gl.js?v=84cfc7ae';
-import { COMMON, FRAME } from './glsl.js?v=84cfc7ae';
-import { ATMO } from './atmo.js?v=84cfc7ae';
-import { rng } from './math.js?v=84cfc7ae';
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao } from './gl.js?v=620d4bff';
+import { COMMON, FRAME } from './glsl.js?v=620d4bff';
+import { ATMO } from './atmo.js?v=620d4bff';
+import { rng } from './math.js?v=620d4bff';
 const LAT = 27 * Math.PI / 180;
 export const POLE = [0, Math.sin(LAT), -Math.cos(LAT)];
 const CLOUDF = `
