@@ -1,0 +1,16 @@
+{
+  "name": "Ocre",
+  "short_name": "Ocre",
+  "description": "Une planète morte. Une seule personne. Toi.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#0b0705",
+  "theme_color": "#0b0705",
+  "icons": [
+    { "src": "icones/ocre-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/ocre-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

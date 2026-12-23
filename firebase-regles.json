@@ -1,0 +1,65 @@
+{
+ "rules": {
+  ".read": false,
+  ".write": false,
+  "k": {
+   "$g": {
+    "$p": {
+     ".write": "$g.length>=10&&$g.length<=20&&$p.length<=20&&(!data.exists()?newData.child('s').val().length>=16:newData.child('s').val()===data.child('s').val())",
+     ".validate": "newData.child('s').isString()&&newData.child('s').val().length<=64&&newData.child('n').isNumber()"
+    }
+   }
+  },
+  "r": {
+   "$g": {
+    ".read": "$g.length>=10",
+    "a": {
+     "$p": {
+      ".write": "newData.parent().parent().parent().parent().child('k/'+$g+'/'+$p+'/n').val()!==root.child('k/'+$g+'/'+$p+'/n').val()",
+      ".validate": "newData.child('n').isString()&&newData.child('n').val().length<=40&&newData.child('j').isString()&&newData.child('j').val().length<=40&&newData.child('t').isNumber()&&newData.child('t').val()<=now"
+     }
+    },
+    "b": {
+     "$b": {
+      ".write": "!data.exists()?(!newData.exists()||(newData.child('a').isString()&&newData.child('d').isString()&&(newData.parent().parent().parent().parent().child('k/'+$g+'/'+newData.child('a').val()+'/n').val()!==root.child('k/'+$g+'/'+newData.child('a').val()+'/n').val()))):(newData.parent().parent().parent().parent().child('k/'+$g+'/'+data.child('a').val()+'/n').val()!==root.child('k/'+$g+'/'+data.child('a').val()+'/n').val()||newData.parent().parent().parent().parent().child('k/'+$g+'/'+data.child('d').val()+'/n').val()!==root.child('k/'+$g+'/'+data.child('d').val()+'/n').val())",
+      ".validate": "$b.length<=24&&newData.child('d').isString()&&newData.child('t1').isNumber()&&(!data.exists()||(newData.child('a').val()===data.child('a').val()&&newData.child('d').val()===data.child('d').val()&&newData.child('t1').val()===data.child('t1').val()))",
+      "r": {
+       ".validate": "newData.isString()&&newData.val().length<20000&&(!data.exists()||newData.val()===data.val())"
+      }
+     }
+    },
+    "c": {
+     "$c": {
+      ".write": "!data.exists()?(!newData.exists()||(newData.child('a').isString()&&newData.child('d').isString()&&(newData.parent().parent().parent().parent().child('k/'+$g+'/'+newData.child('a').val()+'/n').val()!==root.child('k/'+$g+'/'+newData.child('a').val()+'/n').val()))):(newData.parent().parent().parent().parent().child('k/'+$g+'/'+data.child('a').val()+'/n').val()!==root.child('k/'+$g+'/'+data.child('a').val()+'/n').val()||newData.parent().parent().parent().parent().child('k/'+$g+'/'+data.child('d').val()+'/n').val()!==root.child('k/'+$g+'/'+data.child('d').val()+'/n').val())",
+      ".validate": "$c.length<=24&&newData.child('d').isString()&&!data.exists()"
+     }
+    }
+   }
+  },
+  "f": {
+   "$g": {
+    "$b": {
+     ".read": "$g.length>=10",
+     ".write": "!data.exists()?(!newData.exists()||(newData.child('a').isString()&&newData.child('d').isString()&&(newData.parent().parent().parent().child('k/'+$g+'/'+newData.child('a').val()+'/n').val()!==root.child('k/'+$g+'/'+newData.child('a').val()+'/n').val()||newData.parent().parent().parent().child('k/'+$g+'/'+newData.child('d').val()+'/n').val()!==root.child('k/'+$g+'/'+newData.child('d').val()+'/n').val()))):(newData.parent().parent().parent().child('k/'+$g+'/'+data.child('a').val()+'/n').val()!==root.child('k/'+$g+'/'+data.child('a').val()+'/n').val()||newData.parent().parent().parent().child('k/'+$g+'/'+data.child('d').val()+'/n').val()!==root.child('k/'+$g+'/'+data.child('d').val()+'/n').val())",
+     ".validate": "$b.length<=24&&newData.child('j').isString()&&newData.child('j').val().length<60000"
+    }
+   }
+  },
+  "w": {
+   "$g": {
+    "$p": {
+     ".read": "$g.length>=10",
+     ".write": "newData.parent().parent().parent().child('k/'+$g+'/'+$p+'/n').val()!==root.child('k/'+$g+'/'+$p+'/n').val()",
+     ".validate": "newData.isString()&&newData.val().length<120000"
+    }
+   }
+  },
+  "s": {
+   "$s": {
+    ".read": "$s.length>=20",
+    ".write": "$s.length>=20&&$s.length<=40",
+    ".validate": "newData.isString()&&newData.val().length<400000"
+   }
+  }
+ }
+}
