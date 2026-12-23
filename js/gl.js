@@ -1,7 +1,7 @@
 // Mince couche WebGL2 : programmes, textures, cibles de rendu, maillages
 export let gl = null; export const caps = {};
 // Chaque nom d'echantillonneur garde la meme unite partout : on lie les textures communes une fois par image
-export const UNIT = { tSky: 0, tAmb: 1, tHeight: 2, tFar: 3, tNorm: 4, tNormF: 5, tMaskA: 6, tMaskB: 7, tMaskC: 8, tSolC: 9, tSolN: 10, tNoise: 11, tSunV: 12, tShadow: 13, tInfl: 14, tM0: 15, tM1: 16, tM2: 17, tTrans: 18, tMs: 19, tVol: 20, tDome: 21, tP0: 22, tP1: 23, tP2: 24, tP3: 25, tRing: 26, tDet: 27, tDW: 28 };
+export const UNIT = { tSky: 0, tAmb: 1, tHeight: 2, tFar: 3, tNorm: 4, tNormF: 5, tMaskA: 6, tMaskB: 7, tMaskC: 8, tSolC: 9, tSolN: 10, tNoise: 11, tSunV: 12, tShadow: 13, tInfl: 14, tM0: 15, tM1: 16, tM2: 17, tTrans: 18, tMs: 19, tVol: 20, tDome: 21, tP0: 22, tP1: 23, tP2: 24, tP3: 25, tRing: 26, tDet: 27, tDW: 28, tInst: 29 };
 export function initGL(cv) {
   gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }) || cv.getContext('webgl2', { depth: false });
   if (!gl) return null;
