@@ -29,12 +29,12 @@ const photo = () => JSON.stringify({ v: 1, b: S.b.filter(b => b.lv).map(b => [b.
 const net = (k, v) => (k === 'o' && v && typeof v === 'object') || (k === 'y' && typeof v === 'number') ? undefined : v; // sans les objets 3D
 let tC = 0, tP = 0, sale = 1; export const change = () => { sale = 1; };
 export function dire(on = 1, vite = 0) { // carte, et photo de la base si elle a change
-  if (!actif()) return Promise.resolve(); const { g, p, s } = S.lg, o = { [`r/${g}/a/${p}`]: carte(on) }; tC = 0; if (sale || tP > 150 || vite) { o[`w/${g}/${p}`] = photo(); o[`s/${s}`] = JSON.stringify({ t: S.t, j: S }, net); sale = 0; tP = 0; } attendT = Date.now(); return maj(o, vite).catch(e => { sale = 1; if (vite && Object.keys(o).length > 1) maj({ [`r/${g}/a/${p}`]: o[`r/${g}/a/${p}`] }, 1).catch(() => {}); console.warn(e.message); });
+  if (!actif()) return Promise.resolve(); const { g, p, s } = S.lg, o = { [`r/${g}/a/${p}`]: carte(on) }; tC = 0; if (sale || tP > 150 || vite) { o[`w/${g}/${p}`] = photo(); o[`s/${s}`] = JSON.stringify({ t: S.t, j: S }, net); sale = 0; tP = 0; } attendT = Date.now(); return maj(o, vite).catch(e => { sale = 1; if (vite && Object.keys(o).length > 1) maj({ [`r/${g}/a/${p}`]: o[`r/${g}/a/${p}`] }, 1).catch(() => {}); console.warn(e.message); return e; });
 }
 // ---------------------------------------------------------------- entrer, sortir
 export const lire1 = async g => { const a = await lire(`r/${g}/a`); return a || {}; };
 export async function creer(j) { return rejoindre(code(12), j); }
-export async function rejoindre(g, j) { S.lg = { g, p: code(9), s: code(26), j: (j || 'Voisin').trim().slice(0, 14) || 'Voisin', d: now() }; sale = 1; num = 0; await dire(1); flux(); return S.lg; }
+export async function rejoindre(g, j) { S.lg = { g, p: code(9), s: code(26), j: (j || 'Voisin').trim().slice(0, 14) || 'Voisin', d: now() }; sale = 1; num = 0; const e = await dire(1); if (e) throw e; flux(); return S.lg; }
 export function quitter() { if (!S.lg) return; const { g, p } = S.lg; maj({ [`r/${g}/a/${p}`]: null, [`w/${g}/${p}`]: null }).catch(() => {}); couper(); delete S.lg; R.a = {}; R.b = {}; R.c = {}; }
 export const lien = () => `${SITE()}#g=${S.lg.g}`, lienPerso = () => `${SITE()}#m=${S.lg.g}.${S.lg.p}.${S.lg.s}`;
 export const nettoie = t => { const m = String(t || '').match(/#g=([a-z0-9]{10,20})/) || String(t || '').trim().match(/^([a-z0-9]{10,20})$/); return m ? m[1] : null; };
