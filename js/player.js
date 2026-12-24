@@ -1,8 +1,8 @@
 // Joueur : commandes tactiles et clavier, marche, jetpack, nage, collisions, rover
-import { height, normalAt, noise } from './terrain.js?v=dc34a0a7';
-import { SOL } from './solids.js?v=dc34a0a7';
-import * as To from './toits.js?v=dc34a0a7';
-import { clamp, damp, lerp, smooth, TAU } from './math.js?v=dc34a0a7';
+import { height, normalAt, noise } from './terrain.js?v=2fa714e5';
+import { SOL } from './solids.js?v=2fa714e5';
+import * as To from './toits.js?v=2fa714e5';
+import { clamp, damp, lerp, smooth, TAU } from './math.js?v=2fa714e5';
 const GRAV = 6.2; // un peu moins de deux tiers de la Terre
 export class Input {
   constructor(el) {
@@ -19,32 +19,34 @@ export class Input {
 }
 // obstacles : batiments + rochers + arbres
 export class World {
-  constructor() { this.items = []; this.sc = null; this.env = null; }
-  seaAt(x, z) { return this.env ? this.env.seaAt(x, z) : -99; }
+  constructor() { this.items = []; this.sc = null; this.env = null; this.fosse = null; } // fosse : le puits de la station et ses pieces mobiles (station.js)
+  seaAt(x, z) { return this.fosse && this.fosse.dedans ? -99 : this.env ? this.env.seaAt(x, z) : -99; }
   set(list) { To.charge(); this.items = list.filter(o => SOL[o.k] || o.bd || o.poi && o.poi.t === 'epave'); }
   // hauteur, au-dessus du pied d'un batiment, a partir de laquelle ses vrais volumes remplacent les obstacles simples de solids.js
   seuil(o) { const S = SOL[o.k]; if (!S || o.poi && o.poi.t === 'epave') return -1e9; const f = S.f; return (f.length ? f[0][f[0].length - 1] : 0) + .9; }
   floor(x, z, h, py) {
-    let y = h; this.dur = null; if (py !== undefined && this.sc && this.sc.crops) this.sc.cropAt(x, z, (a, b) => { if (b > y && b < py + .62 && a < py + 1.2) y = b; });
+    const F = py === undefined ? null : this.fosse, q0 = F ? F.sol(x, z, Math.max(py, this.py0 ?? py) + .55) : -1e9; if (q0 > -1e8 && F.plein) { this.dur = F.o; this.pente = null; return q0; } let y = Math.max(h, q0); this.dur = null; if (py !== undefined && this.sc && this.sc.crops) this.sc.cropAt(x, z, (a, b) => { if (b > y && b < py + .62 && a < py + 1.2) y = b; });
     for (const o of this.items) { const dx = x - o.x, dz = z - o.z; if (Math.abs(dx) > 30 || Math.abs(dz) > 30) continue;
-      if (py !== undefined) { const haut = Math.max(py, this.py0 ?? py) + .55; if (To.plein(o)) { const e = To.dessous(o, x, z, haut, Math.max(y, py - .9)); if (e > y && (To.P.t || e > o.y + this.seuil(o) || haut - .55 > e - .03)) { y = e; this.dur = o; } } else if (To.HAUT[o.k]) { const t = o.y + To.HAUT[o.k]; if (haut > t && t > y && this.sur(o, dx, dz)) { y = t; this.dur = o; } } }
-      if ((o.b < 1 && o.b < .1) || Math.abs(dx) > 15 || Math.abs(dz) > 15 || o.basis || !SOL[o.k]) continue; const f = SOL[o.k].f; if (!f.length) continue; const c = Math.cos(o.ry || 0), s = Math.sin(o.ry || 0), u = c * dx - s * dz, v = s * dx + c * dz; for (const q of f) { if (q.length === 4) { const d = Math.hypot(u - q[0], v - q[1]); if (d < q[2] + .25) y = Math.max(y, o.y + q[3] * clamp((q[2] + .25 - d) / .3)); } else if (Math.abs(u - q[0]) < q[2] + .25 && Math.abs(v - q[1]) < q[3] + .25) y = Math.max(y, o.y + q[4] * clamp(Math.min(q[2] + .25 - Math.abs(u - q[0]), q[3] + .25 - Math.abs(v - q[1])) / .3)); } }
-    if (this.dur && y > h + .3) { const d = To.champ(this.dur, x, y + .12, z); this.pente = d < 9 ? [To.P.x, To.P.y, To.P.z, To.P.g] : null; } else { this.dur = null; this.pente = null; } return y;
+      if (py !== undefined) { const haut = Math.max(py, this.py0 ?? py) + .55; if (To.plein(o)) { const e = To.dessous(o, x, z, haut, Math.max(y, py - .9)); if (e > y && (To.P.t || SOL[o.k] && SOL[o.k].vol || e > o.y + this.seuil(o) || haut - .55 > e - .03)) { y = e; this.dur = o; } } else if (To.HAUT[o.k]) { const t = o.y + To.HAUT[o.k]; if (haut > t && t > y && this.sur(o, dx, dz)) { y = t; this.dur = o; } } }
+      if ((o.b < 1 && o.b < .1) || Math.abs(dx) > 15 || Math.abs(dz) > 15 || o.basis || !SOL[o.k] || (SOL[o.k].vol && py !== undefined && To.plein(o))) continue; const f = SOL[o.k].f; if (!f.length) continue; const c = Math.cos(o.ry || 0), s = Math.sin(o.ry || 0), u = c * dx - s * dz, v = s * dx + c * dz; for (const q of f) { if (q.length === 4) { const d = Math.hypot(u - q[0], v - q[1]); if (d < q[2] + .25) y = Math.max(y, o.y + q[3] * clamp((q[2] + .25 - d) / .3)); } else if (Math.abs(u - q[0]) < q[2] + .25 && Math.abs(v - q[1]) < q[3] + .25) y = Math.max(y, o.y + q[4] * clamp(Math.min(q[2] + .25 - Math.abs(u - q[0]), q[3] + .25 - Math.abs(v - q[1])) / .3)); } }
+    if (q0 > -1e8 && y === q0) { this.dur = F.o; this.pente = null; return y; } if (this.dur && y > h + .3) { const d = To.champ(this.dur, x, y + .12, z); this.pente = d < 9 ? [To.P.x, To.P.y, To.P.z, To.P.g] : null; } else { this.dur = null; this.pente = null; } return y;
   }
   sur(o, dx, dz) { const c = Math.cos(o.ry || 0), s = Math.sin(o.ry || 0), u = c * dx - s * dz, v = s * dx + c * dz; for (const q of SOL[o.k].s) if (q.length === 3 ? Math.hypot(u - q[0], v - q[1]) < q[2] : Math.abs(u - q[0]) < q[2] && Math.abs(v - q[1]) < q[3]) return true; return false; }
-  monte(p, dy) { for (const o of this.items) if (dy > 0 && Math.abs(p[0] - o.x) < 30 && Math.abs(p[2] - o.z) < 30 && To.plein(o)) dy = To.monte(o, p[0], p[1], p[2], dy); return dy; } // la tete ne traverse pas ce qui surplombe
+  monte(p, dy) { for (const o of this.items) if (dy > 0 && Math.abs(p[0] - o.x) < 30 && Math.abs(p[2] - o.z) < 30 && To.plein(o)) dy = To.monte(o, p[0], p[1], p[2], dy); return this.fosse && dy > 0 ? this.fosse.haut(p, dy) : dy; } // la tete ne traverse pas ce qui surplombe
   stuck(x, y, z, hi) { let s = false; const m = hi > 2 ? 2.5 : .62; this.sc.cropAt(x, z, (a, b) => { if (b > y + m && a < y + hi) s = true; }); return s; }
   cailloux(x, z, R) { // rochers franchissables autour du rover : [x, y, z, rayon, hauteur]
     const L = this.sc && this.sc.rocks, O = this.cx || (this.cx = []); O.length = 0; if (!L) return O; for (const c of L.c) { if (c.x > x + R + 4 || c.x + 128 < x - R - 4 || c.z > z + R + 4 || c.z + 128 < z - R - 4) continue; for (const i of c.i) { const q = L.s[i]; if (q < .28 || q >= 2.7) continue; const a = L.x[i] - x, b = L.z[i] - z; if (a * a + b * b < R * R) O.push([L.x[i], L.y[i], L.z[i], q * [.82, .74, .95, .5, .9, .85][L.t[i]] * 1.55 + .4, q * .74]); } } return O; }
   push(p, r, y, skip) { // repousse le joueur hors des solides
     let hit = 0; if (!skip && this.sc && this.sc.crops && this.last) { const L = this.last, hi = skip ? 2.6 : 1.7, f = p[1], dl = Math.hypot(p[0] - L[0], p[2] - L[1]) || 1, k = skip ? 2.4 / dl : 0; if (dl < 6 && (this.stuck(p[0], f, p[2], hi) || (k && this.stuck(p[0] + (p[0] - L[0]) * k, f, p[2] + (p[2] - L[1]) * k, hi))) && !this.stuck(L[0], f, L[1], hi)) { hit = 1; if (!this.stuck(p[0], f, L[1], hi)) p[2] = L[1]; else if (!this.stuck(L[0], f, p[2], hi)) p[0] = L[0]; else { p[0] = L[0]; p[2] = L[1]; } } } const V = !skip, f = p[1], La = this.last, ax = p[0], az = p[2], mx = La ? ax - La[0] : 0, mz = La ? az - La[1] : 0, mv = Math.min(.8, Math.hypot(mx, mz)), dou = 3.6 * (this.dt || .03), max = dou + mv;
-    for (const o of this.items) { if (o === skip) continue; let dx = p[0] - o.x, dz = p[2] - o.z; if (Math.abs(dx) > 30 || Math.abs(dz) > 30) continue;
-      if (V && To.plein(o)) { if (f > o.y + this.seuil(o)) { hit |= To.contour(p, f, o, 0, max); continue; } if (o.lv >= 4) hit |= To.contour(p, f, o, 1, max); hit |= To.contour(p, f, o, 0, max, 1); dx = p[0] - o.x; dz = p[2] - o.z; } // en l'air : les vrais volumes. Au sol : les formes simples, plus les agrandissements
-      const S = SOL[o.k]; if (!S || Math.abs(dx) > 18 || Math.abs(dz) > 18) continue; if (y > o.y + (V && To.HAUT[o.k] ? To.HAUT[o.k] + .2 : o.H || 40)) continue; const c = Math.cos(o.ry || 0), s = Math.sin(o.ry || 0); let u = c * dx - s * dz, v = s * dx + c * dz, m = 0;
+    const F = V ? this.fosse : null; if (F) hit |= F.mur(p, r, max);
+    for (const o of this.items) { if (o === skip || (F && F.dedans && o === F.o)) continue; let dx = p[0] - o.x, dz = p[2] - o.z; if (Math.abs(dx) > 30 || Math.abs(dz) > 30) continue;
+      if (V && To.plein(o)) { if (f > o.y + this.seuil(o) || SOL[o.k] && SOL[o.k].vol) { hit |= To.contour(p, f, o, 0, max); continue; } if (o.lv >= 4) hit |= To.contour(p, f, o, 1, max); hit |= To.contour(p, f, o, 0, max, 1); dx = p[0] - o.x; dz = p[2] - o.z; } // en l'air : les vrais volumes. Au sol : les formes simples, plus les agrandissements
+      const S = SOL[o.k]; if (!S || (V && S.vol) || Math.abs(dx) > 18 || Math.abs(dz) > 18) continue; if (y > o.y + (V && To.HAUT[o.k] ? To.HAUT[o.k] + .2 : o.H || 40)) continue; const c = Math.cos(o.ry || 0), s = Math.sin(o.ry || 0); let u = c * dx - s * dz, v = s * dx + c * dz, m = 0;
       for (const q of S.s) { if (q.length === 3) { const a = u - q[0], b = v - q[1], d = Math.hypot(a, b), R = q[2] + r; if (d < R && d > 1e-4) { u = q[0] + a / d * R; v = q[1] + b / d * R; m = 1; } } else { const a = u - q[0], b = v - q[1], X = q[2] + r, Z = q[3] + r; if (Math.abs(a) < X && Math.abs(b) < Z) { if (X - Math.abs(a) < Z - Math.abs(b)) u = q[0] + Math.sign(a) * X; else v = q[1] + Math.sign(b) * Z; m = 1; } } }
       if (S.ring) { const d = Math.hypot(u, v), [a, b, w] = S.ring; if (d > a - r && d < b + r && !(v > 0 && Math.abs(u) < w)) { const t = d < (a + b) / 2 ? a - r : b + r; u *= t / d; v *= t / d; m = 1; } else if (d > a - r && d < b + 1.2 && v > 0) u = clamp(u, -w + r * .8, w - r * .8); }
       if (m) { hit = 1; p[0] = o.x + c * u + s * v; p[2] = o.z - s * u + c * v; } }
     const sc = this.sc; if (sc) { const cx = Math.floor((p[0] + 2048) / 128), cz = Math.floor((p[2] + 2048) / 128); for (const [L, tree] of [[sc.rocks, 0], [sc.trees, 1]]) for (const c of L.c) { if (Math.abs((c.x + 2048) / 128 - cx) > 1 || Math.abs((c.z + 2048) / 128 - cz) > 1) continue; for (const i of c.i) { let R; if (tree) { if (L.g[i] < .3 || y > L.y[i] + 12 * L.s[i] * L.g[i]) continue; R = .28 * L.s[i] + r * .7; } else { const q = L.s[i]; if (q < (skip ? 2.7 : .75)) continue; R = q * [.82, .74, .95, .5, .9, .85][L.t[i]] + r * .6; if (y > L.y[i] + q * .8) continue; } const a = p[0] - L.x[i], b = p[2] - L.z[i], d2 = a * a + b * b; if (d2 < R * R && d2 > 1e-6) { const d = Math.sqrt(d2); p[0] = L.x[i] + a / d * R; p[2] = L.z[i] + b / d * R; hit = 1; } } } }
+    if (V && this.nm) for (let i = 0; i < this.nm; i++) { const o = this.mobiles[i]; if (f > o.y + 1.4 || f + 1.7 < o.y) continue; const a = p[0] - o.x, b = p[2] - o.z, d = Math.sqrt(a * a + b * b), R = o.r + r; if (d < R && d > 1e-3) { p[0] = o.x + a / d * R; p[2] = o.z + b / d * R; hit = 1; } } // robots porteurs
     if (V && La) { // tombe du ciel au milieu d'un obstacle : on en sort en glissant, jamais d'un bond
       let X = p[0] - ax, Z = p[2] - az, e = Math.hypot(X, Z); if (e > max) { X *= max / e; Z *= max / e; } if (mv > .001) { const k = (X * mx + Z * mz) / mv; if (k > dou) { X -= mx / mv * (k - dou); Z -= mz / mv * (k - dou); } } p[0] = ax + X; p[2] = az + Z; }
     return hit;

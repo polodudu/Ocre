@@ -1,9 +1,9 @@
 // Relief : hauteurs (processeur + carte graphique), niveaux de detail, matiere du sol, ombres des montagnes
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao, mips, free } from './gl.js?v=dc34a0a7';
-import { COMMON, SHADOWS, HEIGHT, FRAME } from './glsl.js?v=dc34a0a7';
-import { DETAIL, makeDetail, microDetail } from './detail.js?v=dc34a0a7';
-import { packed, unpack16, image } from './data.js?v=dc34a0a7';
-import { boxIn, clamp } from './math.js?v=dc34a0a7';
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, buffer, vao, mips, free } from './gl.js?v=2fa714e5';
+import { COMMON, SHADOWS, HEIGHT, FRAME } from './glsl.js?v=2fa714e5';
+import { DETAIL, makeDetail, microDetail } from './detail.js?v=2fa714e5';
+import { packed, unpack16, image } from './data.js?v=2fa714e5';
+import { boxIn, clamp } from './math.js?v=2fa714e5';
 export const N = 2048, HALF = 2048, FN = 1024, FHALF = 20480;
 export const T = { h: null, far: null, noise: null, maskB: null, maskC: null, maskA: null };
 // ---------- bruit periodique 256x256x4 (partage processeur / carte graphique)
@@ -103,15 +103,30 @@ let rLo = 0, rHi = 0; function range(x, z, s, l) { // bornes de hauteur d'un car
 let inst = new Float32Array(4 * 900), cnt = 0, vaoT, ibuf, ni; export const stats = { nodes: 0 };
 function grid() {
   const n = 32, v = [], ix = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) v.push(i / n, j / n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; if ((i + j) & 1) ix.push(a, c, b, b, c, d); else ix.push(a, c, d, a, d, b); }
-  ibuf = buffer(inst, gl.DYNAMIC_DRAW); ni = ix.length; vaoT = vao([[buffer(new Float32Array(v)), [[0, 2, gl.FLOAT, 0, 0, 0]]], [ibuf, [[1, 4, gl.FLOAT, 0, 0, 0, 1]]]], buffer(new Uint16Array(ix), gl.STATIC_DRAW, gl.ELEMENT_ARRAY_BUFFER));
+  ibuf = buffer(inst, gl.DYNAMIC_DRAW); ni = ix.length; const vb = buffer(new Float32Array(v)); vaoT = vao([[vb, [[0, 2, gl.FLOAT, 0, 0, 0]]], [ibuf, [[1, 4, gl.FLOAT, 0, 0, 0, 1]]]], buffer(new Uint16Array(ix), gl.STATIC_DRAW, gl.ELEMENT_ARRAY_BUFFER)); vaoH = vao([[vb, [[0, 2, gl.FLOAT, 0, 0, 0]]]]);
+}
+// ---------- un trou dans le sol, sous les portes de la station : la, les triangles ne sont simplement pas traces. Rien de plus a calculer pour chaque point de l'ecran
+let TR = null, tour = 0, vaoH = null; const TROUS = [], UU = new Float32Array(33 * 33), VV = new Float32Array(33 * 33), IX = new Uint16Array(32 * 32 * 6);
+export function percer(q) { // { x, z, c, s : centre et cap ; a, b : demi-ouverture ; r : la dalle, qui cache le bord }. null : le sol se referme
+  if (!q) { TR = null; return; } if (TR && TR.x === q.x && TR.z === q.z && TR.c === q.c && TR.s === q.s) return; TR = q; for (const t of TROUS) t.ok = 0;
+}
+function tailler(t) { // les triangles d'un carre de terrain, moins ceux de l'ouverture
+  const st = t.w / 32, e = st * 1.15, A = TR.a + e, B = TR.b + e, D = TR.r - .4 - e, D2 = D * 1.4142; let n = 0; for (let j = 0, k = 0; j <= 32; j++) for (let i = 0; i <= 32; i++, k++) { const dx = t.x + i * st - TR.x, dz = t.z + j * st - TR.z; UU[k] = TR.c * dx - TR.s * dz; VV[k] = TR.s * dx + TR.c * dz; }
+  const ok = k => { const u = Math.abs(UU[k]), v = Math.abs(VV[k]); return u < D && v < D && u + v < D2; }, tri = (a, b, c) => { const u0 = Math.min(UU[a], UU[b], UU[c]), u1 = Math.max(UU[a], UU[b], UU[c]), v0 = Math.min(VV[a], VV[b], VV[c]), v1 = Math.max(VV[a], VV[b], VV[c]); if (u1 > -A && u0 < A && v1 > -B && v0 < B && ok(a) && ok(b) && ok(c)) return; IX[n++] = a; IX[n++] = b; IX[n++] = c; };
+  for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) { const a = j * 33 + i, b = a + 1, c = a + 33, d = c + 1; if ((i + j) & 1) { tri(a, c, b); tri(b, c, d); } else { tri(a, c, d); tri(a, d, b); } }
+  t.n = n; t.ok = 1; gl.bindVertexArray(vaoH); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, t.i || (t.i = gl.createBuffer())); if (!t.t) { gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, IX.byteLength, gl.DYNAMIC_DRAW); t.t = 1; } gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, IX, 0, n);
+}
+function troue(x, z, w, r) { // ce carre touche-t-il l'ouverture ? Sa liste de triangles n'est refaite que quand il change
+  const dx = x + w / 2 - TR.x, dz = z + w / 2 - TR.z, m = TR.b + w * .75; if (w > 128 || dx * dx + dz * dz > m * m) return false; let t = null, l = null; for (let i = 0; i < TROUS.length; i++) { const q = TROUS[i]; if (q.ok && q.x === x && q.z === z && q.w === w) { t = q; break; } if (q.vu !== tour && (!l || !q.ok || q.vu < l.vu)) l = q; }
+  if (!t) { if (!l) { if (TROUS.length > 39) return false; TROUS.push(l = { ok: 0, vu: 0, n: 0, x: 0, z: 0, w: 0, r: 0, i: null, t: 0 }); } t = l; t.x = x; t.z = z; t.w = w; tailler(t); } if (t.n === ni) return false; t.vu = tour; t.r = r; return true;
 }
 function pick(x, z, s, l, c, pl, q) {
   range(x, z, s, l); const lo = rLo, hi = rHi; if (!boxIn(pl, x, lo, z, x + s, hi, z + s)) return;
   if (l > 0) { const r = R0 * q * (1 << (l - 1)), dx = Math.max(x - c[0], 0, c[0] - x - s), dz = Math.max(z - c[2], 0, c[2] - z - s); if (dx * dx + dz * dz + alt * alt < r * r) { const h = s / 2; pick(x, z, h, l - 1, c, pl, q); pick(x + h, z, h, l - 1, c, pl, q); pick(x, z + h, h, l - 1, c, pl, q); pick(x + h, z + h, h, l - 1, c, pl, q); return; } }
-  if (cnt < 900) { const k = cnt++ * 4; inst[k] = x; inst[k + 1] = z; inst[k + 2] = s; inst[k + 3] = R0 * q * (1 << l); }
+  if (TR && troue(x, z, s, R0 * q * (1 << l))) return; if (cnt < 900) { const k = cnt++ * 4; inst[k] = x; inst[k + 1] = z; inst[k + 2] = s; inst[k + 3] = R0 * q * (1 << l); }
 }
-export function select(cam, pl, q = 1) { cnt = 0; alt = Math.max(0, cam[1] - height(cam[0], cam[2]) - 2); /* distance a plat : une falaise ne doit pas ouvrir de fente entre deux finesses */ const s = S0 << LV; pick(-s / 2, -s / 2, s, LV, cam, pl, q); stats.nodes = cnt; gl.bindBuffer(gl.ARRAY_BUFFER, ibuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst, 0, cnt * 4); }
-export function draw(pr) { pr.f('uAlt', alt); gl.bindVertexArray(vaoT); gl.drawElementsInstanced(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0, cnt); }
+export function select(cam, pl, q = 1) { cnt = 0; tour++; alt = Math.max(0, cam[1] - height(cam[0], cam[2]) - 2); /* distance a plat : une falaise ne doit pas ouvrir de fente entre deux finesses */ const s = S0 << LV; pick(-s / 2, -s / 2, s, LV, cam, pl, q); stats.nodes = cnt; gl.bindBuffer(gl.ARRAY_BUFFER, ibuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst, 0, cnt * 4); }
+export function draw(pr) { pr.f('uAlt', alt); gl.bindVertexArray(vaoT); gl.drawElementsInstanced(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0, cnt); if (TR) for (let i = 0; i < TROUS.length; i++) { const t = TROUS[i]; if (t.vu !== tour || !t.ok || !t.n) continue; gl.bindVertexArray(vaoH); gl.vertexAttrib4f(1, t.x, t.z, t.w, t.r); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, t.i); gl.drawElements(gl.TRIANGLES, t.n, gl.UNSIGNED_SHORT, 0); } }
 // ---------- matiere
 const VS = COMMON + HEIGHT + `
 layout(location=0) in vec2 aP;layout(location=1) in vec4 aI;centroid out vec3 vW;out vec2 vMi;uniform sampler2D tNorm;uniform float uAlt;

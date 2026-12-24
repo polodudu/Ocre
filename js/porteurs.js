@@ -1,2 +1,84 @@
-// Robots porteurs (agent 1)
-export const PORTEURS = { k: 'porteurs' };
+// Robots porteurs : ils portent les caisses des mines vers le hangar le plus proche, et celles des vaisseaux entre la station et le hangar.
+// Huit au plus, seulement pres du joueur. Les chemins contournent les batiments ; ils sont cherches par petits morceaux, une image apres l'autre.
+import { S, totals } from './game.js?v=2fa714e5';
+import { B, START } from './content.js?v=2fa714e5';
+import { clamp, damp, TAU } from './math.js?v=2fa714e5';
+import * as Sta from './station.js?v=2fa714e5';
+const MAXI = 8, PAS = 3, LOIN = 150, MINES = { foreuse: 1, silice: 1, glace: 1 }, ECH = 1.28; // PAS : maille de la grille, en metres
+// ------------------------------------------------------------------ la grille : ce qui bloque le passage autour de la base
+const G = { ok: 0, x: 0, z: 0, n: 0, m: 0, b: null, h: null, g: null, p: null, e: null, tas: null, nt: 0 }; let etape = 0, attend = 0, JJ = null;
+const cel = (x, z) => { const i = Math.floor((x - G.x) / PAS), j = Math.floor((z - G.z) / PAS); return i < 1 || j < 1 || i >= G.n - 1 || j >= G.m - 1 ? -1 : j * G.n + i; }, cx = k => G.x + (k % G.n + .5) * PAS, cz = k => G.z + (Math.floor(k / G.n) + .5) * PAS;
+function rond(x, z, r, v) { const i0 = Math.max(0, Math.floor((x - r - G.x) / PAS)), i1 = Math.min(G.n - 1, Math.floor((x + r - G.x) / PAS)), j0 = Math.max(0, Math.floor((z - r - G.z) / PAS)), j1 = Math.min(G.m - 1, Math.floor((z + r - G.z) / PAS)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const a = G.x + (i + .5) * PAS - x, c = G.z + (j + .5) * PAS - z, k = j * G.n + i; if (a * a + c * c < r * r && G.b[k] < v) G.b[k] = v; } }
+function grille(J) { // les batiments, le module et les maisons ; les gros rochers et les arbres viennent ensuite
+  let x0 = START[0], x1 = x0, z0 = START[1], z1 = z0; for (const b of S.b) { x0 = Math.min(x0, b.x); x1 = Math.max(x1, b.x); z0 = Math.min(z0, b.z); z1 = Math.max(z1, b.z); } x0 -= 48; z0 -= 48; const n = Math.min(260, Math.ceil((x1 + 48 - x0) / PAS)), m = Math.min(260, Math.ceil((z1 + 48 - z0) / PAS)), N = n * m; G.x = x0; G.z = z0; G.n = n; G.m = m;
+  if (!G.b || G.b.length < N) { G.b = new Uint8Array(N); G.h = new Float32Array(N); G.g = new Float32Array(N); G.p = new Int32Array(N); G.e = new Uint8Array(N); G.tas = new Int32Array(N); G.f = new Float32Array(N); } G.b.fill(0); G.h.fill(NaN); for (const b of S.b) { const r = (B[b.k] || { r: 4 }).r; rond(b.x, b.z, r + 3.6, 1); rond(b.x, b.z, r + 1.5, 2); } rond(START[0], START[1], 10, 1); rond(START[0], START[1], 7.4, 2); for (const h of J.viv.M || []) { rond(h.x, h.z, 5.4, 1); rond(h.x, h.z, 3.6, 2); } G.ok = 1; G.c = 0;
+}
+function decor(J) { // un morceau du decor par image
+  const L = J.sc && J.sc.rocks, T = J.sc && J.sc.trees; if (!L || !T) return true; const n = L.c.length, m = T.c.length; for (let q = 0; q < 6; q++) { const i = G.c++; if (i >= n + m) return true; const t = i >= n, D = t ? T : L, c = D.c[t ? i - n : i]; if (c.x > G.x + G.n * PAS || c.x + 128 < G.x || c.z > G.z + G.m * PAS || c.z + 128 < G.z) continue; for (const k of c.i) { if (t ? D.g[k] < .3 : D.s[k] < .7) continue; rond(D.x[k], D.z[k], t ? 1.9 : D.s[k] * 1.2 + 1.3, 2); } } return false;
+}
+const haut = (J, k) => { let h = G.h[k]; if (h !== h) { const x = cx(k), z = cz(k); h = J.gy(x, z); if (h < J.E.seaAt(x, z) + .25) h = -1e4; G.h[k] = h; } return h; };
+// ------------------------------------------------------------------ recherche d'un chemin, quelques cases par image
+const R = { on: 0, a: 0, b: 0, r: null }; function pousse(k, f) { const T = G.tas; let i = G.nt++; G.f[k] = f; while (i > 0) { const q = (i - 1) >> 1; if (G.f[T[q]] <= f) break; T[i] = T[q]; i = q; } T[i] = k; }
+function tire() { const T = G.tas, o = T[0], k = T[--G.nt], f = G.f[k]; let i = 0; for (;;) { let c = i * 2 + 1; if (c >= G.nt) break; if (c + 1 < G.nt && G.f[T[c + 1]] < G.f[T[c]]) c++; if (G.f[T[c]] >= f) break; T[i] = T[c]; i = c; } T[i] = k; return o; }
+function libre(k, r) { for (let n = 0; n < 5 && k >= 0; n++) for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const q = k + j * G.n + i; if (q > 0 && q < G.n * G.m && G.b[q] < 2) return q; } return k; }
+function cherche(r) { const a = libre(cel(r.ax, r.az)), b = libre(cel(r.bx, r.bz)); if (a < 0 || b < 0) { r.non = 1; r.P = null; return; } G.e.fill(0); G.nt = 0; G.g[a] = 0; G.p[a] = -1; G.e[a] = 1; R.on = 1; R.a = a; R.b = b; R.r = r; pousse(a, 0); }
+const V8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
+function avance(J, n) {
+  const bx = R.b % G.n, bz = Math.floor(R.b / G.n); while (n-- > 0) { if (!G.nt) { R.on = 0; R.r.non = 1; R.r.P = null; return; } const k = tire(); if (G.e[k] === 2) continue; G.e[k] = 2; if (k === R.b) { trace(J, R.r); R.on = 0; return; } const i = k % G.n, j = Math.floor(k / G.n), h = haut(J, k); if (i < 1 || j < 1 || i > G.n - 2 || j > G.m - 2) continue;
+    for (const [a, c, d] of V8) { const q = k + c * G.n + a; if (G.e[q] === 2 || G.b[q] === 2 || (d > 1 && (G.b[k + a] === 2 || G.b[k + c * G.n] === 2))) continue; const hq = haut(J, q); if (hq < -9e3) continue; const p = Math.abs(hq - h) / (d * PAS); if (p > .7) continue; const g = G.g[k] + d * (1 + 5 * Math.max(0, p - .10) + (G.b[q] === 1 ? .9 : 0)); if (G.e[q] === 1 && g >= G.g[q]) continue; G.g[q] = g; G.p[q] = k; G.e[q] = 1; if (G.nt < G.tas.length - 1) pousse(q, g + Math.hypot(a + i - bx, c + j - bz)); } }
+}
+function vue(a, b) { const x0 = cx(a), z0 = cz(a), dx = cx(b) - x0, dz = cz(b) - z0, l = Math.hypot(dx, dz), n = Math.ceil(l / 1.2); for (let i = 1; i < n; i++) { const k = cel(x0 + dx * i / n, z0 + dz * i / n); if (k < 0 || G.b[k]) return false; } return Math.abs(G.h[a] - G.h[b]) < l * .16; }
+function trace(J, r) { // la suite de cases devient une ligne souple : on saute ce qui est droit, puis on arrondit les coins
+  const K = []; for (let k = R.b; k >= 0; k = G.p[k]) K.push(k); K.reverse(); const L = [K[0]]; for (let i = 0; i < K.length - 1;) { let j = Math.min(K.length - 1, i + 14); while (j > i + 1 && !vue(K[i], K[j])) j--; L.push(K[j]); i = j; } let P = [[r.ax, r.az], ...L.slice(1, -1).map(k => [cx(k), cz(k)]), [r.bx, r.bz]]; if (r.avant) P = [...r.avant, ...P]; if (r.apres) P = [...P, ...r.apres]; for (let q = 0; q < 3; q++) { const N = [P[0]]; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; N.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } N.push(P[P.length - 1]); P = N; }
+  const n = P.length, X = new Float32Array(n * 3), l0 = r.P ? r.l : 0; let s = 0; for (let i = 0; i < n; i++) { if (i) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); X[i * 3] = P[i][0]; X[i * 3 + 1] = P[i][1]; X[i * 3 + 2] = s; } r.P = X; r.n = n; r.l = s; r.vieux = 0; if (l0) for (const q of L8) if (q.t === r) q.s *= s / l0;
+}
+// ------------------------------------------------------------------ les trajets : une mine ou la station, et son hangar
+let T = []; function trajets() {
+  const N = [], H = S.b.filter(b => b.k === 'hangar' && b.lv && !b.dmg), F = b => { let m = 1e9, r = null; for (const h of H) { const c = Math.cos(h.ry), s = Math.sin(h.ry); const x = h.x - c * 16 - s, z = h.z + s * 16 - c, d = Math.hypot(x - b.x, z - b.z); if (d < m) { m = d; r = [x, z, h.x - c * 8 - s, h.z + s * 8 - c, [[h.x - c * 11.4 - s, h.z + s * 11.4 - c]]]; } } /* entre les piles de caisses, devant la grande porte */ if (!r) { const a = Math.atan2(b.x - START[0], b.z - START[1]); r = [START[0] + Math.sin(a) * 8.6, START[1] + Math.cos(a) * 8.6, START[0], START[1]]; } return r; }; // sans hangar : le module
+  for (const b of S.b) { if (!MINES[b.k] || !b.lv || b.dmg) continue; const h = F(b), a = Math.atan2(h[0] - b.x, h[1] - b.z), r = B[b.k].r + 2.4; N.push({ id: b.id, k: 0, ax: b.x + Math.sin(a) * r, az: b.z + Math.cos(a) * r, bx: h[0], bz: h[1], fx: b.x, fz: b.z, hx: h[2], hz: h[3], apres: h[4] }); }
+  const c = Sta.casemate(); if (c) { const h = F({ x: c.bas[0], z: c.bas[2] }); N.push({ id: 'sta', k: 1, ax: c.bas[0], az: c.bas[2], bx: h[0], bz: h[1], fx: c.fond[0], fz: c.fond[2], hx: h[2], hz: h[3], apres: h[4], avant: [[c.fond[0], c.fond[2]], [c.porte[0], c.porte[2]]], c }); }
+  for (const t of N) { const o = T.find(q => q.id === t.id); if (o && o.P && Math.abs(o.ax - t.ax) + Math.abs(o.az - t.az) + Math.abs(o.bx - t.bx) + Math.abs(o.bz - t.bz) < .5) { t.P = o.P; t.n = o.n; t.l = o.l; t.vieux = attend2; } } /* l'ancien chemin sert en attendant le nouveau */ T = N; for (const r of L8) if (r.t) { r.t = T.find(q => q.id === r.t.id) || null; }
+}
+let attend2 = 0;
+// ------------------------------------------------------------------ les robots
+const L8 = []; for (let i = 0; i < MAXI; i++) L8.push({ t: null, s: 0, e: 0, a: 0, x: 0, y: 0, z: 0, ry: 0, v: 0, ph: i * 1.7, m: 0, c: 1, w: 0, i: 0, b: 0, d: 0 }); // e : 0 aller charge, 1 pose la caisse, 2 retour, 3 en prend une
+const P2 = [0, 0, 0, 0]; function point(t, s) { const X = t.P, n = t.n; let a = 0, b = n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (X[m * 3 + 2] <= s) a = m; else b = m; } const l = X[b * 3 + 2] - X[a * 3 + 2] || 1, u = clamp((s - X[a * 3 + 2]) / l), dx = X[b * 3] - X[a * 3], dz = X[b * 3 + 1] - X[a * 3 + 1], q = Math.hypot(dx, dz) || 1; P2[0] = X[a * 3] + dx * u; P2[1] = X[a * 3 + 1] + dz * u; P2[2] = dx / q; P2[3] = dz / q; return P2; }
+function sol(J, t, x, z) { let y = J.gy(x, z); if (t.c) { const o = t.c.o, dx = x - o.x, dz = z - o.z, u = o.C * dx - o.S * dz, v = o.S * dx + o.C * dz; if (Math.abs(u - 6) < 3.2 && v < 25.2 && v > 8) y = Math.max(y, o.y + 1 - Math.max(0, v - 15.4) * .2493); } return y; }
+const allure = () => { const o = totals().out; return clamp(1.9 + .52 * Math.log(1 + o.fe + o.si + o.gl), 1.9, 4.4); }; // plus la production monte, plus ils pressent le pas
+let vit = 2.4, tc = 0, tm = 0; function equipe(J) { // qui travaille ou : les trajets les plus proches d'abord
+  const c = J.E.pos; for (const t of T) { t.q = 0; if (!t.P) { t.d = 1e9; continue; } let m = 1e9; for (let i = 0; i < t.n; i += 3) { const a = t.P[i * 3] - c[0], b = t.P[i * 3 + 1] - c[2], d = a * a + b * b; if (d < m) m = d; } t.d = Math.sqrt(m); const w = t.c ? t.c.travail = (Sta.casemate() || t.c).travail : 1; t.veut = t.d > LOIN || !w ? 0 : t.k ? 4 : t.l > 90 ? 2 : 1; }
+  let sta = 0, n = 0; for (const t of T) if (t.k) sta = t.veut; for (const t of [...T].sort((a, b) => a.d - b.d)) if (!t.k) { t.veut = Math.min(t.veut, MAXI - sta - n); n += t.veut; } // un vaisseau a decharger passe avant les mines
+  for (const r of L8) if (r.t) { const d = Math.hypot(r.x - c[0], r.z - c[2]); if (!r.t.P || (r.t.q >= r.t.veut && (d > 45 || r.e === 3 && r.w <= 0 || r.b > 1 || d > 12 && (r.x - c[0]) * J.E.fwd[0] + (r.z - c[2]) * J.E.fwd[2] < 0))) r.t = null; else r.t.q++; } const A = T.filter(t => t.veut > t.q).sort((a, b) => b.k - a.k || a.d - b.d); let k = 0; for (const r of L8) if (!r.t) { while (k < A.length && A[k].q >= A[k].veut) k++; if (k >= A.length) break; const t = A[k]; r.t = t; t.q++; nait(J, r, t, t.q - 1); }
+}
+function nait(J, r, t, i) { // hors de vue si possible ; sinon a la mine, ou sous la casemate
+  const c = J.E.pos; r.e = 3; r.s = 0; r.w = .4 + i * 2.4; r.c = 0; r.v = 0; r.m = 0; r.b = t.k ? 1.99 : 0; if (!t.k) for (let k = 0; k < 6; k++) { const s = t.l * ((i * .5 + .17 + k * .37) % 1), p = point(t, s), dx = p[0] - c[0], dz = p[1] - c[2], d = Math.hypot(dx, dz), f = J.E.fwd; if (d > 95 || (d > 22 && dx * f[0] + dz * f[2] < -.2 * d)) { r.s = s; r.e = k & 1 ? 2 : 0; r.c = r.e === 0 ? 1 : 0; break; } } const p = point(t, r.s); r.x = p[0]; r.z = p[1]; r.ry = Math.atan2(p[2], p[3]) + (r.e === 2 ? Math.PI : 0); r.y = sol(J, t, r.x, r.z); r.i = i;
+}
+function marche(J, dt) {
+  const j = !J.dedans && !J.conduit ? J.pl.p : null; let n = 0; const M = J.pl.w.mobiles || (J.pl.w.mobiles = []); for (const r of L8) {
+    const t = r.t; if (!t || !t.P) continue; let va = 0; if (r.e === 1 || r.e === 3) { // arret : la caisse passe de main en main
+      const fond = r.e === 3 && t.k; r.w -= dt; if (fond) { const inv = t.c.travail < 0; r.b = r.w > 1.6 ? Math.min(2, r.b + dt * 1.1) : Math.max(0, r.b - dt * 1.3); if (r.b > 1.8 && r.w < 2) r.c = inv ? 0 : 1; if (r.w <= 0 && r.b === 0) r.e = 0; } else if (r.w <= 0) { r.e = r.e === 1 ? 2 : 0; } else if (r.w < 1.3) r.c = t.k && t.c.travail < 0 ? (r.e === 1 ? 1 : 0) : r.e === 1 ? 0 : 1; }
+    else { const d = r.e === 0 ? 1 : -1, reste = d > 0 ? t.l - r.s : r.s; va = vit * (r.c ? 1 : 1.12) * Math.min(1, .25 + reste * .35); if (j && Math.abs(j[1] - r.y) < 2.2) { const a = j[0] - r.x, b = j[2] - r.z, f = Math.sin(r.ry) * a + Math.cos(r.ry) * b, l = Math.abs(Math.cos(r.ry) * a - Math.sin(r.ry) * b); if (f > -.2 && f < 1.9 + r.v * r.v * .085 && l < 1.15) { va = 0; if (f < 1.5) r.v = 0; r.d += dt; if (r.d > 1.2 && r.d < 1.2 + dt * 1.5) bip(J, r); } else r.d = 0; } for (const q of L8) if (q !== r && q.t && va) { const a = q.x - r.x, b = q.z - r.z, l = Math.hypot(a, b); if (l < 2.7 && Math.sin(r.ry) * a + Math.cos(r.ry) * b > .55 * l && Math.cos(q.ry - r.ry) > .3) va = Math.min(va, q.v * .8); }
+      r.v += clamp(va - r.v, -dt * 7.5, dt * 2.4); r.s = clamp(r.s + d * r.v * dt, 0, t.l); if (reste < .12) { if (d > 0) { r.e = 1; r.w = 2.6; r.v = 0; } else { r.e = 3; r.w = t.k ? 3.8 + Math.random() * 3 : 2.8; r.v = 0; if (t.k && t.c.travail === 0 || t.q > t.veut) { if (t.k) { r.t = null; continue; } } } } const p = point(t, r.s), o = (t.c && r.s < 14 ? .75 : 1.05) * Math.min(1, r.s * .3, (t.l - r.s) * .3) * d, x = p[0] - p[3] * o * -1, z = p[1] + p[2] * o * -1; let c = Math.atan2(p[2] * d, p[3] * d) - r.ry; c = Math.atan2(Math.sin(c), Math.cos(c)); r.ry += c * (1 - Math.exp(-dt * 5)); r.x = damp(r.x, x, 7, dt); r.z = damp(r.z, z, 7, dt); if (Math.abs(r.x - x) + Math.abs(r.z - z) > 6) { r.x = x; r.z = z; } }
+    if (r.e === 1 || r.e === 3) { r.v = 0; const a = (r.e === 1 ? Math.atan2(t.hx - r.x, t.hz - r.z) : t.k ? r.ry : Math.atan2(t.fx - r.x, t.fz - r.z)) - r.ry; r.ry += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 2.6)); if (r.e === 3 && t.k && r.w < 1.8) { const p = point(t, 1), b = Math.atan2(p[2], p[3]) - r.ry; r.ry += Math.atan2(Math.sin(b), Math.cos(b)) * (1 - Math.exp(-dt * 5)); } }
+    r.m = damp(r.m, Math.min(1, r.v / 1.7), 7, dt); r.ph = (r.ph + r.v * dt * 1.75) % TAU; r.y = damp(r.y, sol(J, t, r.x, r.z), 14, dt); if (r.b < .5) { const o = M[n] || (M[n] = { x: 0, y: 0, z: 0, r: .62 }); o.x = r.x; o.y = r.y; o.z = r.z; n++; } } J.pl.w.nm = n;
+}
+const bip = (J, r) => { const c = J.E.pos, d = Math.hypot(r.x - c[0], r.z - c[2]); if (d < 14) J.bruit('porbip', 1 / (1 + d * .2)); };
+function bruits(J) { // les pas du plus proche, tout doucement
+  const c = J.E.pos; let b = null, m = 13; for (const r of L8) if (r.t && r.v > .4 && r.b < .5) { const d = Math.hypot(r.x - c[0], r.y - c[1], r.z - c[2]); if (d < m) { m = d; b = r; } } if (!b) return; const k = Math.floor(b.ph / Math.PI); if (b.k !== k) { b.k = k; J.bruit('porpas', .8 / (1 + m * .28)); }
+}
+const vider = J => { for (const r of L8) r.t = null; if (J && J.pl && J.pl.w) J.pl.w.nm = 0; };
+export const PORTEURS = {
+  k: 'porteurs',
+  zero(J) { JJ = J || JJ; vider(J); T = []; etape = 0; G.ok = 0; R.on = 0; attend = 2; },
+  refresh(J) { JJ = J; attend = 1.2; attend2 = 1; }, // un batiment a change : on refait la grille, un peu plus tard
+  finAlerte() { attend = 2; attend2 = 1; },
+  pas(dt, J) {
+    if (!J.chezMoi || !dt) { if (!J.chezMoi) vider(J); return; } if (attend > 0 && (attend -= dt) <= 0) { etape = 1; R.on = 0; } if (!J.E || !J.E.pos) return; if (J.attaque) { vider(J); return; } const ici = Math.hypot(J.E.pos[0] - START[0], J.E.pos[2] - START[1]) < 900;
+    if (etape === 1) { if (!J.viv || !J.sc) return; grille(J); etape = 2; } else if (etape === 2) { if (decor(J)) { trajets(); attend2 = 0; etape = 3; } } else if (etape === 3 && ici) { if (R.on) avance(J, 70); else { let m = 1e9, r = null; const c = J.E.pos; for (const t of T) if ((!t.P || t.vieux) && !t.non) { const d = Math.min(Math.hypot(t.ax - c[0], t.az - c[2]), Math.hypot(t.bx - c[0], t.bz - c[2])); if (d < m) { m = d; r = t; } } if (r && m < 260) cherche(r); } }
+    if (etape < 3 || !T.length) return; if ((tc -= dt) < 0) { tc = .8; vit = allure(); if (ici) equipe(J); else vider(J); } marche(J, Math.min(dt, .1)); if (!J.dedans) bruits(J);
+  },
+  tic() { if (etape === 3 && (tm -= .5) < 0) { tm = 3; const c = Sta.casemate(), a = T.some(t => t.k); if (!!c !== a || (c && a && T.some(t => t.k && t.c.o !== c.o))) { attend2 = 0; trajets(); } } },
+  dessine(un, dt, J) { if (J.attaque) return; for (const r of L8) if (r.t && r.b < 1.95) un.add(r.c ? 'porteurc' : 'porteur', r.x, r.y - r.b * 1.05, r.z, r.ry, r.ph, r.m, 0, 0, ECH); },
+  sons: { porpas(s, x = 1) { s.hiss(0, .05, 1500, .10 * x, 'bandpass', 1.4, 600); s.tone(190, 0, .07, .035 * x, 'triangle', 120); s.tone(520, .02, .10, .010 * x, 'sine', 700); }, porbip(s, x = 1) { s.tone(1180, 0, .09, .05 * x, 'sine'); s.tone(1180, .14, .09, .05 * x, 'sine'); } }
+};
+export const essaiP = { G, R, L8, trajets: () => T, vider };

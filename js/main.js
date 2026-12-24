@@ -1,42 +1,42 @@
 // Ocre : demarrage, boucle de jeu, liens entre les modules
-import { gl, initGL, finishAll, bind, programs, texture, fbo } from './gl.js?v=dc34a0a7';
-import { chauffe } from './chauffe.js?v=dc34a0a7';
-import * as Ter from './terrain.js?v=dc34a0a7';
-import { Atmosphere } from './atmo.js?v=dc34a0a7';
-import { Sky, POLE } from './sky.js?v=dc34a0a7';
-import { Structs, Shadows, KIT, FILES as F_ST } from './structs.js?v=dc34a0a7';
-import { Views } from './views.js?v=dc34a0a7';
-import { Scatter, FILES as F_SC } from './scatter.js?v=dc34a0a7';
-import { Water } from './water.js?v=dc34a0a7';
-import { Post } from './post.js?v=dc34a0a7';
-import { Env, LAKE, LAT, DEC } from './env.js?v=dc34a0a7';
-import { Fx } from './fx.js?v=dc34a0a7';
-import { Birds } from './birds.js?v=dc34a0a7';
-import { M } from './models.js?v=dc34a0a7';
-import { Input, World, Player, newRover } from './player.js?v=dc34a0a7';
-import { Sound } from './audio.js?v=dc34a0a7';
-import { Save } from './save.js?v=dc34a0a7';
-import * as Gm from './game.js?v=dc34a0a7';
-import { S, ev } from './game.js?v=dc34a0a7';
-import { UI, $, nf, tf, gv, hm, listCost } from './ui.js?v=dc34a0a7';
-import { ARMEE, B, BR, G, DEP, POI, RES, LOGS, SEEDS, START, OB, STAGES } from './content.js?v=dc34a0a7';
-import { fiche } from './arbre.js?v=dc34a0a7';
-import { Vivant } from './vivant.js?v=dc34a0a7';
-import * as Pe from './peuple.js?v=dc34a0a7';
-import { Interieur, SALLES } from './interieur.js?v=dc34a0a7';
-import { tous, ont } from './greffes.js?v=dc34a0a7';
-import { epingles } from './carte.js?v=dc34a0a7';
-import { progress } from './data.js?v=dc34a0a7';
-import { tirage, palette, sol, sunScale, lumiere, teindre, lunes, NAT } from './monde.js?v=dc34a0a7';
-import { SITES, SITE, FAM, ouvert, faits } from './vie.js?v=dc34a0a7';
-import * as Wr from './guerre.js?v=dc34a0a7';
-import * as Lg from './ligne.js?v=dc34a0a7';
-import * as Es from './essai.js?v=dc34a0a7';
-import * as Ap from './appli.js?v=dc34a0a7';
-import { U, TROUPES, resoudre } from './combat.js?v=dc34a0a7';
-import { Units, FILES as F_UN } from './units.js?v=dc34a0a7';
-import { Front, Garnison, Dome, Vols } from './front.js?v=dc34a0a7';
-import { planes, ballIn, clamp, smooth, lerp, damp, norm, cross, mat, ident, mul, TAU, dot } from './math.js?v=dc34a0a7';
+import { gl, initGL, finishAll, bind, programs, texture, fbo } from './gl.js?v=2fa714e5';
+import { chauffe } from './chauffe.js?v=2fa714e5';
+import * as Ter from './terrain.js?v=2fa714e5';
+import { Atmosphere } from './atmo.js?v=2fa714e5';
+import { Sky, POLE } from './sky.js?v=2fa714e5';
+import { Structs, Shadows, KIT, FILES as F_ST } from './structs.js?v=2fa714e5';
+import { Views } from './views.js?v=2fa714e5';
+import { Scatter, FILES as F_SC } from './scatter.js?v=2fa714e5';
+import { Water } from './water.js?v=2fa714e5';
+import { Post } from './post.js?v=2fa714e5';
+import { Env, LAKE, LAT, DEC } from './env.js?v=2fa714e5';
+import { Fx } from './fx.js?v=2fa714e5';
+import { Birds } from './birds.js?v=2fa714e5';
+import { M } from './models.js?v=2fa714e5';
+import { Input, World, Player, newRover } from './player.js?v=2fa714e5';
+import { Sound } from './audio.js?v=2fa714e5';
+import { Save } from './save.js?v=2fa714e5';
+import * as Gm from './game.js?v=2fa714e5';
+import { S, ev } from './game.js?v=2fa714e5';
+import { UI, $, nf, tf, gv, hm, listCost } from './ui.js?v=2fa714e5';
+import { ARMEE, B, BR, G, DEP, POI, RES, LOGS, SEEDS, START, OB, STAGES } from './content.js?v=2fa714e5';
+import { fiche } from './arbre.js?v=2fa714e5';
+import { Vivant } from './vivant.js?v=2fa714e5';
+import * as Pe from './peuple.js?v=2fa714e5';
+import { Interieur, SALLES } from './interieur.js?v=2fa714e5';
+import { tous, ont } from './greffes.js?v=2fa714e5';
+import { epingles } from './carte.js?v=2fa714e5';
+import { progress } from './data.js?v=2fa714e5';
+import { tirage, palette, sol, sunScale, lumiere, teindre, lunes, NAT } from './monde.js?v=2fa714e5';
+import { SITES, SITE, FAM, ouvert, faits } from './vie.js?v=2fa714e5';
+import * as Wr from './guerre.js?v=2fa714e5';
+import * as Lg from './ligne.js?v=2fa714e5';
+import * as Es from './essai.js?v=2fa714e5';
+import * as Ap from './appli.js?v=2fa714e5';
+import { U, TROUPES, resoudre } from './combat.js?v=2fa714e5';
+import { Units, FILES as F_UN } from './units.js?v=2fa714e5';
+import { Front, Garnison, Dome, Vols } from './front.js?v=2fa714e5';
+import { planes, ballIn, clamp, smooth, lerp, damp, norm, cross, mat, ident, mul, TAU, dot } from './math.js?v=2fa714e5';
 let W = S; // monde affiche : le mien, ou celui d'un avant-poste, d'un ami
 const TEST = !!window.OCRE_TEST, cv = $('c'), env = new Object(), O = window.OCRE = { cam: null, fov: 62, scale: 1, S, KIT };
 let un, dome, viv, gar, vols, front = null, film = null, birds, E, atmo, sky, post, water, sc, st, shad, vw, fx, wld, pl, inp, ui, snd, sav, mode = 'load', paused = false, frame = 0, rover = null, mod = null, time = 0;
@@ -243,7 +243,7 @@ let takeT = 0; function take(dt, on) { // prelevement : maintenir une seconde et
 }
 function startPlace(k) { if (pl.drive) exitRover(); placing = { k, a: 0, o: { k, x: 0, y: 0, z: 0, ry: 0, lv: 1, b: 1, pw: 1, ph: 0, seed: .5, m: mat() } }; $('hud').classList.add('placing'); $('place').hidden = false; }
 function empeche(k, x, z, sauf) { // pourquoi on ne peut pas poser ce batiment ici ('' : on peut) ; sauf : le batiment qu'on deplace
-  const r0 = B[k].r, [hi, lo] = footY(x, z, r0 * .82); if (lo < 1.2) return 'Zone inondable : la mer viendra ici'; if (hi - lo > Math.min(4.3, 1.6 + r0 * .32)) return 'Terrain trop pentu'; if (Math.max(Math.abs(x), Math.abs(z)) > 1960) return 'Hors de portée';
+  const r0 = B[k].r, [hi, lo] = footY(x, z, r0 * .82); if (lo < 1.2) return 'Zone inondable : la mer viendra ici'; if (k === 'station' && hi < 10.4) return 'Trop bas : le puits serait inondé'; if (hi - lo > Math.min(4.3, 1.6 + r0 * .32)) return 'Terrain trop pentu'; if (Math.max(Math.abs(x), Math.abs(z)) > 1960) return 'Hors de portée';
   for (const o of st.list) { if (o.dep || (o.poi && o.poi.r < 1.8) || (sauf && o.bd === sauf)) continue; const r = o.k === 'module' ? 6.5 : o.bd ? B[o.k].r : o.rov ? 3 : o.poi ? Math.min(o.poi.r * .6, 22) : 2; if (Math.hypot(o.x - x, o.z - z) < r + r0 + .6) return o.rov ? 'Le rover est dans le chemin' : 'Trop près : ' + (o.k === 'module' ? 'le module' : o.bd ? B[o.k].n.toLowerCase() : 'un obstacle'); } return '';
 }
 function deplace(b, x, z, ry) { // un batiment change de place, avec tout ce qu'il contient
@@ -435,7 +435,7 @@ const vm = mat(), R0 = mat(); function viewmodel() { // l'outil laser tenu en ma
   const sert = laserOn || (focus && (focus.hold || focus.foe)) || (front && !front.wait) ? 1 : 0; vmR = damp(vmR, sert, sert ? 8 : 5, 1 / 60); if (pl.drive || cine || placing || camX || photo || film || vmR < .02) return; const p = st.pr, r = E.right, u = E.up, f = E.fwd, port = innerHeight > innerWidth; const a = pl.spd / 8, bx = Math.sin(pl.bob) * .012 * a, by = Math.abs(Math.cos(pl.bob)) * .011 * a - pl.land * .25, act = laserOn ? 1 : 0; vmA = damp(vmA, act, 9, 1 / 60); const X = lerp(port ? .172 : .235, port ? .13 : .20, vmA) + bx, Y = lerp(port ? -.262 : -.240, port ? -.225 : -.210, vmA) - by + (pl.ground ? 0 : .012) - .34 * (1 - vmR) * (1 - vmR), Z = lerp(.42, .46, vmA); const jx = laserOn ? (Math.random() - .5) * .0016 : 0; const o = [0, 1, 2].map(i => E.pos[i] + r[i] * (X + jx) + u[i] * Y + f[i] * Z); const yw = port ? .10 : .07, c = Math.cos(yw), s = Math.sin(yw), F = f.map((v, i) => v * c - r[i] * s + u[i] * .05), l = Math.hypot(...F), Fn = F.map(v => v / l), Rn = norm(cross(Fn, u)), Un = cross(Rn, Fn); const m = vm; m[0] = Rn[0]; m[1] = Rn[1]; m[2] = Rn[2]; m[4] = Un[0]; m[5] = Un[1]; m[6] = Un[2]; m[8] = -Fn[0]; m[9] = -Fn[1]; m[10] = -Fn[2]; m[12] = o[0]; m[13] = o[1]; m[14] = o[2]; m[3] = m[7] = m[11] = 0; m[15] = 1; m[8] *= -1; m[9] *= -1; m[10] *= -1; m[0] *= -1; m[1] *= -1; m[2] *= -1;
   gl.depthRange(0, .02); st.begin(p, E.tint); const q = KIT.outil.parts[0].l[0]; p.v4('uB', 1, 0, 0, 0).v4('uP', lerp(1, .22, E.night), 0, 0, .3).v2('uYr', 0, 1).m4('uM', m).v3('uS', q.s).v3('uO', q.o).f('uUK', 1 / q.k * 5); import_plain(q); gl.depthRange(0, 1);
 } let vmA = 0, vmR = 0;
-import { plainVao } from './models.js?v=dc34a0a7'; function import_plain(q) { gl.bindVertexArray(plainVao(q)); gl.drawElements(gl.TRIANGLES, q.ni, gl.UNSIGNED_SHORT, 0); }
+import { plainVao } from './models.js?v=2fa714e5'; function import_plain(q) { gl.bindVertexArray(plainVao(q)); gl.drawElements(gl.TRIANGLES, q.ni, gl.UNSIGNED_SHORT, 0); }
 function meshAt(k, m, l = 0) { const p = st.pr; for (const a of KIT[k].parts) { const q = a.l[l]; p.m4('uM', m).v3('uS', q.s).v3('uO', q.o).f('uUK', 1 / q.k); import_plain(q); } }
 const tm = mat(), tw = mat(), tx = mat(); function extras(pls) { const p = st.pr; if (drones.length) { st.begin(p, E.tint); p.v4('uB', 1, 0, 0, 0).v4('uP', 1, 0, 0, .3).v2('uYr', 0, 1); for (const [w, a] of drones) { const c = Math.cos(a), s = Math.sin(a), k = 1.5; tm.set([c * k, 0, -s * k, 0, 0, k, 0, 0, s * k, 0, c * k, 0, w[0], w[1], w[2], 1]); meshAt('drone', tm, 0); } }
   if (rover && W === S) { const r = rover, d = Math.hypot(r.x - E.pos[0], r.z - E.pos[2]); if (d < 700) { const W = KIT.rover.parts.find(x => x.n === 'rover_W').l[d < 40 ? 0 : 1]; st.begin(p, E.tint); p.v4('uB', 1, 0, 0, 0).v4('uP', 1, 0, 0, .7).v2('uYr', 0, 1); wheels((m) => { p.m4('uM', m).v3('uS', W.s).v3('uO', W.o).f('uUK', 1 / W.k); import_plain(W); }); } if (pl.drive && !pl.vue) { const o = [0, 2.42, 3.49], w = [0, 1, 2].map(i => [r.x, r.y, r.z][i] + r.R[i] * o[0] + r.n[i] * o[1] + r.F[i] * o[2]); tm.set([-r.R[0], -r.R[1], -r.R[2], 0, ...r.n, 0, ...r.F, 0, ...w, 1]); gl.depthRange(0, .05); st.begin(p, E.tint); p.v4('uB', 1, 0, 0, 0).v4('uP', 1, 0, 0, .7).v2('uYr', 0, 1); meshAt('cockpit', tm); gl.depthRange(0, 1); } } if (W === S && ont('pieces').length) tous('pieces', pieceKit, J, false); }
@@ -458,7 +458,7 @@ function draw() {
   const o = planete(post, Math.max(64, Math.round(cw * (O.scale * q.s))), Math.max(64, Math.round(ch * (O.scale * q.s)))); image(post, o, cw, ch, null, S.free || cine || photo || film || vueX ? 0 : .8); full = false; if (TEST) gl.finish();
 }
 function planete(P, w, h, mini) { // dessine le dehors dans P (w x h points), vu par la camera de E. mini : petite vue d'appoint, sans refaire les ombres ni le tri du decor
-  if (!mini) frame++; const o = E.look(); if (!mini) atmo.update(o, E.sunDir[1], E.nightRad || [0, 0, 0]); E.light(atmo.T(E.sunDir[1]), atmo.sunE); if (W.n.mir && !E.keySun) { const k = 1 + Math.min(4, W.n.mir) * .22; E.keyCol = E.keyCol.map(v => v * k); } if (!mini) atmo.update(o, E.sunDir[1], E.nightRad); const ext = atmo.extinction(); lightsUp(); E.tints(); E.upload(ext); bind('tNoise', Ter.tex.noise); if (!mini) atmo.renderSky(full ? -1 : frame % 2); atmo.bind(); if (!mini) { Ter.sunStep(full || E.keySwap); sky.clouds(full); }
+  if (!mini) frame++; const o = E.look(); if (!mini) atmo.update(o, E.sunDir[1], E.nightRad || [0, 0, 0]); E.light(atmo.T(E.sunDir[1]), atmo.sunE); if (W.n.mir && !E.keySun) { const k = 1 + Math.min(4, W.n.mir) * .22; E.keyCol = E.keyCol.map(v => v * k); } if (!mini) atmo.update(o, E.sunDir[1], E.nightRad); const ext = atmo.extinction(); lightsUp(); if (W === S && ont('lampes').length) tous('lampes', E.pl, J); E.tints(); E.upload(ext); bind('tNoise', Ter.tex.noise); if (!mini) atmo.renderSky(full ? -1 : frame % 2); atmo.bind(); if (!mini) { Ter.sunStep(full || E.keySwap); sky.clouds(full); }
   const pls = planes(E.vp); un.begin(); un.fin = E.detail > .5; if (front) front.dessine(un, film && !film.expo ? 1.45 : 1); else if (!W.nu) { gar.cache = W === S ? vols.arrive() : null; gar.dessine(un, paused || mini ? 0 : 1 / 60, E.pos); if (W === S) { if (!mini) vols.dessine(un, paused ? 0 : 1 / 60); tous('dessine', un, mini ? 0 : J.dt, J); } } const gg = front ? front.g : W.nu ? null : gar.g; if (gg && gg.m > 150) { E.big = [gg.x, gg.y, gg.z, gg.ry]; E.bigB = [gg.m * .47, gg.m * .115, .86, 0]; } else E.bigB = [0, 0, 0, 0]; if (!mini) { if (full) sc.last[0] = 1e9; sc.select(E, pls, o.sea, 1, o.veg); st.update(paused ? 0 : 1 / 60, Math.atan2(E.sunDir[0], E.sunDir[2])); } if (rover) rover.o.hide = !!pl.drive && !pl.vue; st.prepare(E.pos, pls, shad.ou(E)); if (W.nu || film) viv.vu = viv.nq = 0; else if (dedans()) viv.dehors(E.pos, pls); else viv.trie(E.pos, pls); if (mini) E.sh.p[2] = 0; else if (E.keyDir[1] > .02) shad.render(E, (L, c, C, R, m) => { if (m !== 1) sc.shadow(L, c, R); st.shadow(L, c, m); if (m === 0) return; viv.ombre(L, c); un.shadow(L, C, R); if (W === S && ont('pieces').length) { ombreL = L; tous('pieces', pieceOmbre, J, true); } if (rover && W === S && Math.hypot(rover.x - C[0], rover.z - C[2]) < R + 6) { const p = st.ps.use(), W = KIT.rover.parts.find(x => x.n === 'rover_W').l[1]; wheels(m => { p.m4('uM', m).v3('uS', W.s).v3('uO', W.o); import_plain(W); }); } }, full || E.keySwap); E.upload(ext);
   Ter.select(E.pos, pls); P.resize(w, h); if (!mini) chauffe({ sc, st, un, viv, fx, dome, birds, water, sky, shad, post }); P.begin(); if (!mini && !vueX && !dedans()) viewmodel(); st.draw(E.tint); viv.dessine(); extras(pls); bind('tDome', sky.dome); un.draw(E.pos, pls, E.tint, st);
   birds.draw(E.pos, E.fwd); sc.draw({ tint: E.tint, grass: o.veg > .10 || W.b.some(b => b.k === 'serre' && b.lv) }); const p = Ter.P.main.use(); p.fv3('uTint', E.tint); if (placing || fant) { const g = placing || fant, c = g.why ? [.9, .16, .08] : [.10, .65, .85], ex = E.expo; p.v4('uPlace', g.x, g.z, B[g.k].r, 0.0001).v4('uPlaceC', c[0] / ex, c[1] / ex, c[2] / ex, 0); } else { p.v4('uPlace', 0, 0, 0, 0).v4('uPlaceC', 0, 0, 0, 0); } Ter.draw(p);
@@ -474,7 +474,7 @@ const PQ = { b: 1, pw: 1, usure: 0, lod: 0 }; let ombreL = null; function pieceK
 function pieceOmbre(k, m, o = PQ) { const K = KIT[k]; if (!K) return; const p = st.ps.use(); p.m4('uL', ombreL).m4('uM', m); for (const a of K.parts) { if (a.x.blend) continue; const q = a.l[Math.max(1, o.lod || 0)]; p.v3('uS', q.s).v3('uO', q.o); import_plain(q); } }
 // ------------------------------------------------------------------ petites images du monde (cameras de surveillance), et grande salle vitree
 const CAMW = 448, CAMH = 256; let mini = null, camT = null, camF = null; function photoMonde(c, i) { // c : { p, yaw, pitch, roll, fov } ; i : couche 0 a 7
-  if (W !== S || film || cine) return false; if (!mini) { mini = new Post(); camT = texture({ target: gl.TEXTURE_2D_ARRAY, w: CAMW, h: CAMH, d: 8, ifmt: gl.RGBA8, min: gl.LINEAR, mag: gl.LINEAR }); camF = [0, 1, 2, 3, 4, 5, 6, 7].map(k => fbo(camT, k)); } const g = E.keyDir, x = E.expo, sh = E.sh.p[2], big = E.shake; E.keyDir = clefDehors || g; E.camera([...c.p], c.yaw, c.pitch, c.roll || 0, (c.fov || 60) * Math.PI / 180, CAMW / CAMH); const o = planete(mini, CAMW, CAMH, true); image(mini, o, CAMW, CAMH, camF[i & 7], 0); E.keyDir = g; E.expo = x; E.sh.p[2] = sh; E.shake = big; dans && (dans.camT = camT); return true;
+  if (W !== S || film || cine || !atmo.q) return false; if (!mini) { mini = new Post(); camT = texture({ target: gl.TEXTURE_2D_ARRAY, w: CAMW, h: CAMH, d: 8, ifmt: gl.RGBA8, min: gl.LINEAR, mag: gl.LINEAR }); camF = [0, 1, 2, 3, 4, 5, 6, 7].map(k => fbo(camT, k)); } const g = E.keyDir, x = E.expo, sh = E.sh.p[2], big = E.shake; E.keyDir = clefDehors || g; E.camera([...c.p], c.yaw, c.pitch, c.roll || 0, (c.fov || 60) * Math.PI / 180, CAMW / CAMH); const o = planete(mini, CAMW, CAMH, true); image(mini, o, CAMW, CAMH, camF[i & 7], 0); E.keyDir = g; E.expo = x; E.sh.p[2] = sh; E.shake = big; dans && (dans.camT = camT); return true;
 }
 let clefDehors = null, shadS = null; function drawBaie() { // la planete en direct derriere les vitres, puis la salle par dessus
   const R = dans.R, b = dans.bat, j = jeu(), h = R.dehors(dans, j), c = Math.cos(h.cap), s = Math.sin(h.cap), v = dans.vueJ, w = Math.max(64, Math.round(cw * (O.scale * q.s))), H = Math.max(64, Math.round(ch * (O.scale * q.s))); if (!shadS) { shadS = new Shadows(TEST ? 512 : 1024); bind('tShadow', shad.t); E.shS = { m: new Float32Array(32), p: [0, 0, 0, 0] }; }
@@ -483,7 +483,7 @@ let clefDehors = null, shadS = null; function drawBaie() { // la planete en dire
   // dehors : la meme tete, transportee a sa place dans le monde
   const x = v.p[0], z = v.p[2]; E.camera([h.p[0] + c * x - s * z, h.p[1] + v.p[1], h.p[2] + s * x + c * z], v.yaw + h.cap, v.pitch, v.roll, v.fov, v.asp, .3); clefDehors = kd; const cache = b && b.o; if (cache) cache.hide = true; const o = planete(post, w, H); if (cache) cache.hide = false; const ex = E.expo, vp = E.vp.slice(), fw = E.fwd, soleil = E.sunDir;
   // la salle
-  E.sh = E.shS; bind('tShadow', shadS.t); E.camera(v.p, v.yaw, v.pitch, v.roll, v.fov, v.asp, .08); dans.sauve(); dans.draw({ E, viv, un, st, shad: shadS, post, jeu: j, fond: 1, k: R.expo / ex, ex }); E.sh = sh; bind('tShadow', shad.t); E.keyDir = kd; E.expo = ex; E.vp.set(vp); E.fwd = fw; E.sunDir = soleil; atmo.bind(); image(post, o, cw, ch, null, 0); full = false; if (TEST) gl.finish();
+  E.sh = E.shS; bind('tShadow', shadS.t); E.camera(v.p, v.yaw, v.pitch, v.roll, v.fov, v.asp, .08); dans.sauve(); dans.cle = E.keyCol; dans.draw({ E, viv, un, st, shad: shadS, post, jeu: j, fond: 1, k: R.expo / ex, ex }); E.sh = sh; bind('tShadow', shad.t); E.keyDir = kd; E.expo = ex; E.vp.set(vp); E.fwd = fw; E.sunDir = soleil; atmo.bind(); image(post, o, cw, ch, null, 0); full = false; if (TEST) gl.finish();
 }
 const drawPins = () => ui.mapPins(mapV, epingles(J, { dest: destinations(), rover, way, PC }));
 // acces pour les essais automatiques

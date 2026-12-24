@@ -1,14 +1,14 @@
 // Interieurs : une salle a la fois, sa lumiere calculee a l'avance, dessinee a la place de la planete quand on est dedans
-import { gl, Prog, UNIT, texture, buffer, vao, bind, mips, free } from './gl.js?v=dc34a0a7';
-import { COMMON, SHADOWS } from './glsl.js?v=dc34a0a7';
-import { packed, image } from './data.js?v=dc34a0a7';
-import { Player } from './player.js?v=dc34a0a7';
-import { mat, clamp, damp, smooth, planes } from './math.js?v=dc34a0a7';
-import { RAD, ecart, pos } from './plan.js?v=dc34a0a7';
-import { LABO } from './salle-labo.js?v=dc34a0a7';
-import { CASERNE } from './salle-caserne.js?v=dc34a0a7';
-import { MAISONS } from './salle-maisons.js?v=dc34a0a7';
-import { HOTEL } from './salle-mairie.js?v=dc34a0a7';
+import { gl, Prog, UNIT, texture, buffer, vao, bind, mips, free } from './gl.js?v=2fa714e5';
+import { COMMON, SHADOWS } from './glsl.js?v=2fa714e5';
+import { packed, image } from './data.js?v=2fa714e5';
+import { Player } from './player.js?v=2fa714e5';
+import { mat, clamp, damp, smooth, planes } from './math.js?v=2fa714e5';
+import { RAD, ecart, pos } from './plan.js?v=2fa714e5';
+import { LABO } from './salle-labo.js?v=2fa714e5';
+import { CASERNE } from './salle-caserne.js?v=2fa714e5';
+import { MAISONS } from './salle-maisons.js?v=2fa714e5';
+import { HOTEL } from './salle-mairie.js?v=2fa714e5';
 Object.assign(UNIT, { tI0: 2, tI1: 3, tLM: 4, tPano: 5, tEcr: 6, tCam: 7, tPj: 14, tJo: 30 }); const PRIS = [4, 5, 6, 12, 14]; // places empruntees aux textures de la planete, rendues a la fin de chaque image
 const LUM = [[0, 0, 0], [1, .74, .46], [.25, .85, 1], [1, .06, .03], [1, .45, .08], [.18, 1, .30], [.30, .52, 1], [1, .25, .04], [1, .95, .88], [.30, .72, 1], [.85, .22, 1], [1, .55, .14], [.72, .88, 1], [1, 1, 1]], FORCE = [0, 6, 4.5, 5, 5, 4, 3.4, 5, 7, 1.3, 6, 5.5, 6, 1.5];
 const VS = COMMON + `layout(location=0) in vec3 aP;layout(location=1) in vec2 aME;layout(location=2) in vec3 aN;layout(location=3) in vec2 aU;layout(location=4) in vec2 aL;uniform vec3 uO,uS;uniform mat4 uM;out vec3 vW,vN;out vec2 vU,vT;flat out float vM,vE;flat out vec2 vC;
@@ -23,7 +23,7 @@ vec3 petit(vec2 u,float id){float t=uCam.w;vec3 c=vec3(.004,.016,.026)*(1.+u.y);
  else{float x=(u.x-.5)/.5;float y=.5+.24*sin(x*7.+t*.9+id*5.)*sin(x*2.3+id)+.07*sin(x*31.-t*2.);float e=fwidth(u.y)*1.6+.008;c+=vec3(.15,.9,1.)*smoothstep(e,0.,abs(u.y-y))*step(0.,x);c+=vec3(.03,.16,.22)*step(u.y,y)*step(0.,x)*(.5+.5*u.y);vec2 q=abs(fract(vec2(x*5.,u.y*4.))-.5);c+=vec3(.02,.09,.13)*step(.47,max(q.x,q.y))*step(0.,x);}
  vec2 b=min(u,1.-u);return c*smoothstep(0.,.02,b.y)*smoothstep(0.,.02,b.x);}
 void main(){int m=int(vM+.5),e=int(vE+.5);vec3 N0=normalize(vN),V=uCam.xyz-vW;float d=length(V);V/=d;
- if(e>0){vec3 c=e<14?uLC[e]*uFo[e]*uLx.w:vec3(0.);if(e==6)c*=.55+.45*step(.35,fract(vU.y*5.+hash1(floor(vW.xz*4.))*9.));vec2 u=fract(vU);if(e==9)c=petit(u,floor(vW.x*3.1)+floor(vW.z*2.3)*.37)*5.*uLx.w;else if(e>12&&e<16){vec2 b=e==13?vec2(0.,.5625):e==14?vec2(.5625,.21875):vec2(.78125,.21875);c=textureGrad(tEcr,vec2(u.x,b.x+(1.-u.y)*b.y),dFdx(vU)*vec2(1.,-b.y),dFdy(vU)*vec2(1.,-b.y)).rgb*2.3*uLx.w;}else if(e==16){float l=floor(u.y*7.),n=hash1(vec2(l,floor(vW.x*2.7)+floor(vW.z*2.7)*7.));c=vec3(.03,.14,.24)+vec3(.35,.75,1.)*(l>5.?step(u.x,.72)*1.2:step(.30,fract(u.y*7.))*step(.08,u.x)*step(u.x,.25+.7*n)*step(.25,n));c*=1.15*uLx.w;}else if(e>16&&e<25){vec3 q=textureLod(tCam,vec3(u,float(e-17)),0.).rgb;float l=.93+.07*sin(u.y*560.);vec2 b=min(u,1.-u);c=(q*q*2.1+.006)*l*uLx.w*smoothstep(0.,.012,b.x)*smoothstep(0.,.02,b.y);}else if(e==2)c*=.92+.08*sin(uCam.w*1.9+vW.x*.4+vW.y);oC=vec4(c,1.);return;}
+ if(e>0){vec3 c=e<14?uLC[e]*uFo[e]*uLx.w:vec3(0.);if(e==6)c*=.55+.45*step(.35,fract(vU.y*5.+hash1(floor(vW.xz*4.))*9.));vec2 u=fract(vU);if(e==9)c=petit(u,floor(vW.x*3.1)+floor(vW.z*2.3)*.37)*5.*uLx.w;else if(e>12&&e<16){vec2 b=e==13?vec2(0.,.5625):e==14?vec2(.5625,.21875):vec2(.78125,.21875);c=textureGrad(tEcr,vec2(u.x,b.x+(1.-u.y)*b.y),dFdx(vU)*vec2(1.,-b.y),dFdy(vU)*vec2(1.,-b.y)).rgb*2.3*uLx.w;}else if(e==16){float l=floor(u.y*7.),n=hash1(vec2(l,floor(vW.x*2.7)+floor(vW.z*2.7)*7.));c=vec3(.03,.14,.24)+vec3(.35,.75,1.)*(l>5.?step(u.x,.72)*1.2:step(.30,fract(u.y*7.))*step(.08,u.x)*step(u.x,.25+.7*n)*step(.25,n));c*=1.15*uLx.w;}else if(e>16&&e<25){vec3 q=textureLod(tCam,vec3(u,float(e-17)),0.).rgb;float l=.93+.07*sin(u.y*560.);vec2 b=min(u,1.-u);c=(q*q*1.45+.006)*l*uLx.w*smoothstep(0.,.012,b.x)*smoothstep(0.,.02,b.y);}else if(e==2)c*=.92+.08*sin(uCam.w*1.9+vW.x*.4+vW.y);oC=vec4(c,1.);return;}
  vec3 al;float ro,me=0.,ao=1.;vec2 nt=vec2(0.);
  if(m==25){al=vec3(1.);ro=clamp(vC.x/127.,.05,1.);}
  else if(m==24){al=vec3(mod(vC.x,128.),floor(vC.x/128.),mod(vC.y,128.))/127.;ro=max(.05,floor(vC.y/128.)/127.);}

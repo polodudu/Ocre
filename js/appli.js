@@ -1,6 +1,6 @@
 // Le jeu comme une appli : icone sur l'ecran d'accueil, plein ecran, et la partie qui voyage dans le lien
-import * as cfg from './config.js?v=dc34a0a7';
-import { emballer, deballer, nettoie } from './ligne.js?v=dc34a0a7';
+import * as cfg from './config.js?v=2fa714e5';
+import { emballer, deballer, nettoie } from './ligne.js?v=2fa714e5';
 const $ = id => document.getElementById(id), mm = q => { try { return matchMedia(q).matches; } catch (e) { return false; } };
 export const CLAUDE = !!cfg.SITE, APPLI = navigator.standalone === true || mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)'), IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), DROID = /Android/.test(navigator.userAgent), TACT = IOS || DROID;
 // en appli, l'iPhone annonce parfois une hauteur sans la barre d'etat : on prend celle de la page, qui couvre tout l'ecran

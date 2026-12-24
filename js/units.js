@@ -1,17 +1,18 @@
 // Troupes et vaisseaux : dessin en nombre, jambes animees par la carte graphique, couleurs de camp
-import { gl, Prog, buffer } from './gl.js?v=dc34a0a7';
-import { COMMON, FRAME } from './glsl.js?v=dc34a0a7';
-import { FS } from './structs.js?v=dc34a0a7';
-import { loadModels, instVao, VIN } from './models.js?v=dc34a0a7';
-import { ballIn, clamp } from './math.js?v=dc34a0a7';
+import { gl, Prog, buffer } from './gl.js?v=2fa714e5';
+import { COMMON, FRAME } from './glsl.js?v=2fa714e5';
+import { FS } from './structs.js?v=2fa714e5';
+import { loadModels, instVao, VIN } from './models.js?v=2fa714e5';
+import { ballIn, clamp } from './math.js?v=2fa714e5';
 export const FILES = {}; // armee.png et geants.png arrivent apres le demarrage
-const KIND = { commando: 1, traqueur: 2, colosse: 3, arche: 4 }, GE = { cargo: 184, recup: 220, croiseur: 268, spectre: 176, cuirasse: 700, arche: 1500, titan: 2500, leviathan: 1700 }, SOMBRE = { cargo: .55, recup: .55, croiseur: 1, spectre: 1, cuirasse: 1, arche: 1, titan: 1, leviathan: 1 }, MAXI = 160;
+const KIND = { commando: 1, traqueur: 2, colosse: 3, arche: 4, porteur: 2, porteurc: 2, navette: 5, navettep: 5 }, GE = { cargo: 184, recup: 220, croiseur: 268, spectre: 176, cuirasse: 700, arche: 1500, titan: 2500, leviathan: 1700 }, SOMBRE = { navette: .40, navettep: .34, cargo: .55, recup: .55, croiseur: 1, spectre: 1, cuirasse: 1, arche: 1, titan: 1, leviathan: 1 }, MAXI = 160;
 // position d'un sommet : membres, puis orientation. iA : place et cap ; iB : phase ou roulis, marche ou assiette, camp + eclat, taille
 const POSE = VIN + `layout(location=5) in vec4 iA;layout(location=6) in vec4 iB;uniform vec3 uPv[5];uniform float uKd;
 mat3 rX(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 mat3 rZ(float a){float c=cos(a),s=sin(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}
 void pose(out vec3 w,out vec3 n,out vec3 l,out float em){float ex=floor(aEx*255.+.5);int k=int(ex/16.);em=ex-16.*float(k);vec3 p=aPos*uS+uO;n=aNor;l=p;
- if(uKd>3.5){if(k>0){mat3 R=rZ(uCam.w*.055);p=uPv[k]+R*(p-uPv[k]);n=R*n;}mat3 R=rX(-iB.y)*rZ(iB.x);p=R*p;n=R*n;}
+ if(uKd>4.5){if(k>0){mat3 R=rX((k<3?1.5:-1.5)*(1.-iB.x));p=uPv[k]+R*(p-uPv[k]);n=R*n;}mat3 R=rX(-iB.y);p=R*p;n=R*n;} // navettes : trains d'atterrissage (iB.x : 1 sortis, 0 replies), assiette
+ else if(uKd>3.5){if(k>0){mat3 R=rZ(uCam.w*.055);p=uPv[k]+R*(p-uPv[k]);n=R*n;}mat3 R=rX(-iB.y)*rZ(iB.x);p=R*p;n=R*n;}
  else if(uKd>.5){float ph=iB.x,m=iB.y;
   if(k>0){if(uKd>1.5&&uKd<2.5){float o=(k==1||k==4)?0.:3.1416;mat3 R=rX(sin(ph+o)*.46*m);p=uPv[k]+R*(p-uPv[k]);n=R*n;p.y+=max(0.,cos(ph+o))*.12*m;}
    else{float o=k>2?3.1416:0.,A=uKd>2.5?.36:.52;int h=k>2?3:1;if(k==2||k==4){mat3 K=rX(max(0.,cos(ph+o+.35))*(uKd>2.5?.62:.95)*m);p=uPv[k]+K*(p-uPv[k]);n=K*n;}mat3 R=rX(-sin(ph+o)*A*m);p=uPv[h]+R*(p-uPv[h]);n=R*n;}}

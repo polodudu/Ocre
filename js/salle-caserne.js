@@ -1,8 +1,8 @@
 // Caserne souterraine, sous l'arsenal : le hangar ou attendent les vraies troupes du joueur
-import { gl, Prog, vao, buffer } from './gl.js?v=dc34a0a7';
-import { COMMON } from './glsl.js?v=dc34a0a7';
-import { clamp, damp, smooth, TAU } from './math.js?v=dc34a0a7';
-import { cercle, caisse } from './plan.js?v=dc34a0a7';
+import { gl, Prog, vao, buffer } from './gl.js?v=2fa714e5';
+import { COMMON } from './glsl.js?v=2fa714e5';
+import { clamp, damp, smooth, TAU } from './math.js?v=2fa714e5';
+import { cercle, caisse } from './plan.js?v=2fa714e5';
 // ------------------------------------------------------------------ les places, dans l'ordre ou elles se remplissent : devant d'abord, un cote puis l'autre
 const RANGS = { traqueur: [], commando: [], colosse: [] }, DOCKS = [4, -4, -12, -20]; const NOMS = [['traqueur', 'Traqueurs'], ['commando', 'Commandos'], ['colosse', 'Colosses']];
 for (const z0 of [5.4, -10.7]) for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) for (const s of [-1, 1]) RANGS.traqueur.push([s * (4.78 + 1.65 * c), z0 - 2.68 * r, 0]);

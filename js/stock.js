@@ -1,16 +1,19 @@
 // Les reserves : ce qu'on a, ce qu'on peut garder, quand ce sera plein. Menu, fiche du hangar, panneau flottant et barres de lumiere sur sa facade
-import { S, jauge, stockHangar, best, totals } from './game.js?v=dc34a0a7';
-import { RES } from './content.js?v=dc34a0a7';
-import { icon, nf, tf } from './ui.js?v=dc34a0a7';
-const G3 = ['fe', 'si', 'gl'];
+import { S, jauge, stockHangar, best, totals } from './game.js?v=2fa714e5';
+import { RES } from './content.js?v=2fa714e5';
+import { icon, nf, tf } from './ui.js?v=2fa714e5';
+import * as Pe from './peuple.js?v=2fa714e5';
+const G3 = ['fe', 'si', 'gl'], VI = '#a6dc6a', nom = r => r === 'vi' ? 'Vivres' : RES[r].n, coul = r => r === 'vi' ? VI : RES[r].c;
+const jau = r => { if (r !== 'vi') return jauge(r); const v = Pe.rations(), cap = Pe.viMax(), n = Pe.viNet(), plein = v >= cap - .5; return { v, cap, u: Math.min(1, v / cap), n, plein: plein && n >= 0, dans: n > .01 && !plein ? (cap - v) / n * Pe.JOUR : 0, vide: n < -.01 ? v / -n * Pe.JOUR : 0 }; };
+export const manger = () => S.co || Pe.vivres() > 0 ? [...G3, 'vi'] : G3; // les vivres n'apparaissent que quand il y en a
 export const nb = v => v < 99999.5 ? Math.floor(v + 1e-6).toLocaleString('fr-FR') : nf(v);
 export const ton = j => j.plein ? 'plein' : j.u >= .9 ? 'haut' : '';
 export const quand = j => j.plein ? 'plein' : j.dans ? `plein dans ${tf(j.dans)}` : j.vide ? `vide dans ${tf(j.vide)}` : '';
-const flux = j => `${j.n < 0 ? '−' : '+'}${nf(Math.abs(j.n * 3600))}/h`;
+const flux = (j, r) => r === 'vi' ? `${j.n < 0 ? '−' : '+'}${nf(Math.abs(j.n))} par jour` : `${j.n < 0 ? '−' : '+'}${nf(Math.abs(j.n * 3600))}/h`;
 // trois jauges, dans un panneau ; vivant() les tient a jour sans rien redessiner
-export const lignes = (essai, L = G3) => `<div class="stk" data-st="1">${L.map(r => `<div data-r="${r}">${icon(r, RES[r].c)}<span>${RES[r].n}</span><b>${essai ? 'illimité' : ''}</b><u><u style="background:${RES[r].c}"></u></u><small></small></div>`).join('')}</div>`;
+export const lignes = (essai, L = G3) => `<div class="stk" data-st="1">${L.map(r => `<div data-r="${r}">${icon(r === 'vi' ? 'serre' : r, coul(r))}<span>${nom(r)}</span><b>${essai ? 'illimité' : ''}</b><u><u style="background:${coul(r)}"></u></u><small></small></div>`).join('')}</div>`;
 export function vivant(P, essai) {
-  for (const e of P.querySelectorAll('[data-st] [data-r]')) { const j = jauge(e.dataset.r), a = essai ? 'illimité' : `${nb(j.v)} sur ${nb(j.cap)}`, q = quand(j), b = [flux(j), q].filter(Boolean).join(', '), c = essai ? '' : ton(j), w = (essai ? 100 : j.u * 100).toFixed(1) + '%'; if (e.A !== a) { e.A = a; e.children[2].textContent = a; } if (e.B !== b) { e.B = b; e.lastChild.textContent = b; } if (e.C !== c) { e.C = c; e.className = c; } if (e.W !== w) { e.W = w; e.children[3].firstChild.style.width = w; } }
+  for (const e of P.querySelectorAll('[data-st] [data-r]')) { const j = jau(e.dataset.r), a = essai ? 'illimité' : `${nb(j.v)} sur ${nb(j.cap)}`, q = quand(j), b = essai && e.dataset.r === 'vi' ? '' : [flux(j, e.dataset.r), q].filter(Boolean).join(', '), c = essai ? '' : ton(j), w = (essai ? 100 : j.u * 100).toFixed(1) + '%'; if (e.A !== a) { e.A = a; e.children[2].textContent = a; } if (e.B !== b) { e.B = b; e.lastChild.textContent = b; } if (e.C !== c) { e.C = c; e.className = c; } if (e.W !== w) { e.W = w; e.children[3].firstChild.style.width = w; } }
 }
 export function fiche(b, essai) { // sur la fiche du hangar : ce qu'il ajoute, et le total
   const T = totals(), n = S.b.filter(q => q.k === 'hangar' && q.lv && !q.dmg).length; return `<div class="log hg"><h3>Capacité totale : ${nb(T.cap)}<small>par ressource</small></h3><p>Ce hangar garde ${nb(stockHangar(b.lv))} unités de chaque ressource${n > 1 ? `, sur ${n} hangars` : ''}. Le module en garde ${nb(1200)}. Une fois pleine, une réserve n'augmente plus.</p>${lignes(essai)}</div>`;

@@ -1,14 +1,14 @@
 // Regles : production, chantiers, recherche, terraformation, progression hors ligne
-import { ARMEE, B, BR, NIV, LAB, OUVRE, OB, OB2, OB3, DEP, POI, START, STAGES } from './content.js?v=dc34a0a7';
-import { U, TROUPES } from './combat.js?v=dc34a0a7';
-import { clamp } from './math.js?v=dc34a0a7';
-import { worldMods } from './monde.js?v=dc34a0a7';
-import { lifeMods, SITE } from './vie.js?v=dc34a0a7';
+import { ARMEE, B, BR, NIV, LAB, OUVRE, OB, OB2, OB3, DEP, POI, START, STAGES } from './content.js?v=2fa714e5';
+import { U, TROUPES } from './combat.js?v=2fa714e5';
+import { clamp } from './math.js?v=2fa714e5';
+import { worldMods } from './monde.js?v=2fa714e5';
+import { lifeMods, SITE } from './vie.js?v=2fa714e5';
 export const PLUS = []; // autres sources de bonus (reliques)
 export const PAS = []; // ce qui avance avec le temps en plus de la production (colonie)
 export const VITE = { on: 0 }; // monde d'essai : tout va vite, rien n'est verrouille
 export const S = {};
-export const fresh = () => ({ v: 1, name: 'Ocre', born: Date.now(), t: Date.now(), res: { fe: 0, si: 0, gl: 0, da: 0 }, b: [], q: {}, br: {}, rq: null, pl: null, sp: {}, aq: [], an: null, o2: 0, u: {}, tq: [], sq: [], fl: [], rp: [], op: {}, rd: {}, pr: 0, g: { p: 0, t: 0, w: 0, o: 0, v: 0 }, f: {}, seen: {}, ob: 0, n: { scan: 0, hand: 0, mir: 0, dist: 0, play: 0, tuto: 0 }, h: 8.1, day: 1, tz: null, d0: 0, pos: [START[0] - 20, START[1] - 36, 2.9], rov: null, free: 0, opt: { snd: 1, mus: 1, sens: 1, inv: 0, q: 'auto', bat: 1, lamp: 1, raid: 1 } });
+export const fresh = () => ({ v: 1, name: 'Ocre', born: Date.now(), t: Date.now(), res: { fe: 0, si: 0, gl: 0, da: 0 }, vi: 0, sta: null, b: [], q: {}, br: {}, rq: null, pl: null, sp: {}, aq: [], an: null, o2: 0, u: {}, tq: [], sq: [], fl: [], rp: [], op: {}, rd: {}, pr: 0, g: { p: 0, t: 0, w: 0, o: 0, v: 0 }, f: {}, seen: {}, ob: 0, n: { scan: 0, hand: 0, mir: 0, dist: 0, play: 0, tuto: 0 }, h: 8.1, day: 1, tz: null, d0: 0, pos: [START[0] - 20, START[1] - 36, 2.9], rov: null, free: 0, opt: { snd: 1, mus: 1, sens: 1, inv: 0, q: 'auto', bat: 1, lamp: 1, raid: 1 } });
 export const ev = { on: {}, emit(k, ...a) { (this.on[k] || []).forEach(f => f(...a)); }, sub(k, f) { (this.on[k] || (this.on[k] = [])).push(f); } };
 export function load(o) { const f = fresh(); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, f, o || {}); for (const k of ['res', 'g', 'n', 'opt']) S[k] = { ...f[k], ...(o && o[k]) }; const av = S.t - Date.now(); if (av > 60000) { S.t -= av; for (const b of S.b) if (b.end) b.end -= av; if (S.rq) S.rq.end -= av; if (S.an) S.an.end -= av; for (const q of [...S.tq, ...S.sq]) if (q.end) q.end -= av; for (const f of S.fl) { f.t0 -= av; f.t1 -= av; if (f.t2) f.t2 -= av; } } if (o && !o.br) migre(o); appliquer(); dirty(); return S; } // horloge reculee : on recale
 // horloge : la planete tourne pour de vrai, meme jeu ferme ; un tour dure 24 minutes. tz et d0 calent l'heure et le numero du jour

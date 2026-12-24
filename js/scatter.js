@@ -1,11 +1,11 @@
 // Rochers, cailloux, arbres, herbe : tout ce qui est repandu sur le terrain
-import { gl, Prog, texture, fbo, target, bind, buffer, vao, mips, free } from './gl.js?v=dc34a0a7';
-import { COMMON, SHADOWS, SOLEIL, TRAME, HEIGHT, FRAME } from './glsl.js?v=dc34a0a7';
-import { packed, image } from './data.js?v=dc34a0a7';
-import { M, loadModels, instVao, plainVao, VIN } from './models.js?v=dc34a0a7';
-import * as Ter from './terrain.js?v=dc34a0a7';
-import { ballIn, boxIn, clamp, smooth, TAU } from './math.js?v=dc34a0a7';
-import { POI } from './content.js?v=dc34a0a7';
+import { gl, Prog, texture, fbo, target, bind, buffer, vao, mips, free } from './gl.js?v=2fa714e5';
+import { COMMON, SHADOWS, SOLEIL, TRAME, HEIGHT, FRAME } from './glsl.js?v=2fa714e5';
+import { packed, image } from './data.js?v=2fa714e5';
+import { M, loadModels, instVao, plainVao, VIN } from './models.js?v=2fa714e5';
+import * as Ter from './terrain.js?v=2fa714e5';
+import { ballIn, boxIn, clamp, smooth, TAU } from './math.js?v=2fa714e5';
+import { POI } from './content.js?v=2fa714e5';
 export const FILES = { 'data/dispersion.png': 152270, 'data/nature.png': 847213, 'tex/feuilles_c.jpg': 138685, 'tex/feuilles_a.jpg': 125024, 'tex/ecorce.jpg': 87387 };
 export const FORET = { x: -70, z: -175, r: 215, cx: -52, cz: -196 }; // une seule foret, et sa clairiere
 const BU = { sp: 6.4, n: 58, f0: 32, f1: 42 }; // buissons : pas de la grille, largeur, fondu entre les deux modeles
@@ -112,7 +112,7 @@ void main(){float k=mod(vI.x+(ign(gl_FragCoord.yx+19.)<vI.y?1.:0.),16.);vec2 u=v
     // ombre des bois au loin : une tache douce par arbre, ajoutee a la carte des ombres du relief
     this.pB = new Prog('ombre des bois', FRAME + `layout(location=0) in vec4 iT;out vec2 vU;void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float l=length(uKeyDir.xz),k=min(l/max(uKeyDir.y,.05),4.5),s=iT.w;vec2 d=l>1e-3?-uKeyDir.xz/l:vec2(1.,0.),n=vec2(-d.y,d.x);vec2 p=iT.xy+d*7.*s*k+d*c.x*(4.6+3.6*k)*s*1.35+n*c.y*4.8*s*1.35;vU=c*1.35;gl_Position=s>.02?vec4(p/2048.,0.,1.):vec4(2.,2.,2.,1.);}`, `in vec2 vU;out vec4 o;void main(){float r=dot(vU,vU);o=vec4(1.,1.-.80*smoothstep(1.8,.15,r),1.,1.);}`);
     // cailloux autour du joueur
-    const GRIDV = `bool derriere(vec2 w){vec2 f=-vec2(uView[0].z,uView[2].z),v=w-uCam.xz;float k=length(f);return k>.35&&dot(v,f/k)<-1.2-max(0.,abs(uView[1].z)-.3)*6.;}
+    const GRIDV = `uniform vec3 uTrou;bool derriere(vec2 w){vec2 tr=w-uTrou.xy;if(dot(tr,tr)<uTrou.z)return true;vec2 f=-vec2(uView[0].z,uView[2].z),v=w-uCam.xz;float k=length(f);return k>.35&&dot(v,f/k)<-1.2-max(0.,abs(uView[1].z)-.3)*6.;}
 uniform vec4 uG;ivec2 cellOf(out vec2 id){int W=int(uG.x);ivec2 c=ivec2(gl_InstanceID%W,gl_InstanceID/W)-W/2;id=floor(uCam.xz/uG.y)+vec2(c);return c;}`;
     this.pC = new Prog('cailloux', COMMON + HEIGHT + VIN + ROT + GRIDV + `uniform sampler2D tMaskA,tMaskB,tNorm;out vec3 vW,vN,vP,vPn;out vec4 vI;out float vA,vH;void main(){vec2 id;cellOf(id);vec2 h=hash2(id+uG.z),h2=hash2(id*1.7+31.+uG.z);vec2 w=(id+h)*uG.y;vec2 mu=(w+2048.)/4096.;vec4 A=textureLod(tMaskA,mu,0.),B=textureLod(tMaskB,mu,0.);float n=textureLod(tNoise,w/47.,0.).g*.45+textureLod(tNoise,w/337.+.2,0.).g*.55;
  float den=.10+smoothstep(.40,.68,n+A.b*.25)*.65+A.g*.35;den*=1.-B.a*.95;den*=1.-B.r;float on=step(h2.x,den);float d=distance(w,uCam.xz);float R=uG.x*uG.y*.5;float s=mix(uG.w*.25,uG.w,pow(h2.y,3.))*on*(1.-smoothstep(R*.75,R*.97,d));s*=step(max(abs(w.x),abs(w.y)),2030.);vI=vec4(0.);vW=vN=vP=vPn=vec3(0.);vA=vH=0.;if(s<.004||derriere(w)){gl_Position=vec4(2.,2.,2.,1.);return;}
@@ -193,11 +193,11 @@ bool buisson(bool vue,out vec3 q,out vec3 N,out float ao,out float d,out vec2 uv
   set(l, p) { this.mesh(p, l.m); gl.bindVertexArray(l.va); gl.drawElementsInstanced(gl.TRIANGLES, l.m.ni, gl.UNSIGNED_SHORT, l.off || 0, l.n); }
   draw(o) {
     this.vert = o.grass; const A = this.lists; let p = this.pO.use(); p.fv3('uTint', o.tint); for (const k in A) if (k[0] === 'c' && A[k].n) this.set(A[k], p); p = this.pF.use(); p.fv3('uTint', o.tint); for (const k in A) if (k[0] === 'f' && A[k].n) { const l = +k[3]; p.v4('uFd', l ? SF[l * 2 - 2] : -1, l ? SF[l * 2 - 1] : 0, l < 2 ? SF[l * 2] : -1, l < 2 ? SF[l * 2 + 1] : 0); this.set(A[k], p); } p = this.pR.use(); p.fv3('uTint', o.tint); for (const k in A) if (k[0] === 'r' && A[k].n) this.set(A[k], p);
-    p = this.pC.use(); p.fv3('uTint', o.tint); for (const [W, sp, sd, mx, m] of [[30, .95, 0, .20, M.roche1_1], [46, 2.7, 9, .42, M.roche0_2]]) { p.v4('uG', W, sp, sd, mx); this.mesh(p, m); gl.bindVertexArray(plainVao(m)); gl.drawElementsInstanced(gl.TRIANGLES, m.ni, gl.UNSIGNED_SHORT, 0, W * W); }
+    const TRO = this.trou || (this.trou = [0, 0, 0]); p = this.pC.use(); p.v3('uTrou', TRO); p.fv3('uTint', o.tint); for (const [W, sp, sd, mx, m] of [[30, .95, 0, .20, M.roche1_1], [46, 2.7, 9, .42, M.roche0_2]]) { p.v4('uG', W, sp, sd, mx); this.mesh(p, m); gl.bindVertexArray(plainVao(m)); gl.drawElementsInstanced(gl.TRIANGLES, m.ni, gl.UNSIGNED_SHORT, 0, W * W); }
     gl.disable(gl.CULL_FACE);
-    if (o.grass) { p = this.pG.use(); for (const [W0, sp, sd, inn, g] of [[74, .34, 0, 0, this.g0], [86, .95, 5, 11.5, this.g1]]) { const W = Math.round(W0 * this.hb / 2) * 2; p.v4('uG', W, sp, sd, inn * this.hb); gl.bindVertexArray(g.va); gl.drawElementsInstanced(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0, W * W); } }
+    if (o.grass) { p = this.pG.use(); p.v3('uTrou', TRO); for (const [W0, sp, sd, inn, g] of [[74, .34, 0, 0, this.g0], [86, .95, 5, 11.5, this.g1]]) { const W = Math.round(W0 * this.hb / 2) * 2; p.v4('uG', W, sp, sd, inn * this.hb); gl.bindVertexArray(g.va); gl.drawElementsInstanced(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0, W * W); } }
     gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); p = this.pT.use(); bind('tM0', this.leaf); bind('tM1', this.bark); p.f('uKs', this.ks); for (let t = 0; t < 3; t++) { const F = this.fo[t]; p.v3('uLeaf', this.leafC[t]).v3('uBark', this.bk[t]).v4('uFa', -2, -1, F[0], F[1]); for (let k = 0; k < 4; k++) { const x = A['t' + t + '_0' + k]; if (x.n) this.set(x, p); } const x = A['t' + t + '_1']; if (x.n) { p.v4('uFa', F[0], F[1], F[2], F[3]); this.set(x, p); } }
-    if (o.grass) { p = this.pU.use(); p.f('uKs', this.ks); const Z = BU.sp, n0 = 16, n1 = Math.round(BU.n * (.5 + .5 * this.hb) / 2) * 2; p.v4('uG', n0, Z, 3.7, 0).v4('uFa', -2, -1, BU.f0, BU.f1); gl.bindVertexArray(this.b0.va); gl.drawElementsInstanced(gl.TRIANGLES, this.b0.n, gl.UNSIGNED_SHORT, 0, n0 * n0); p.v4('uG', n1, Z, 3.7, 0).v4('uFa', BU.f0, BU.f1, 900, 901); gl.bindVertexArray(this.b1.va); gl.drawElementsInstanced(gl.TRIANGLES, this.b1.n, gl.UNSIGNED_SHORT, 0, n1 * n1); }
+    if (o.grass) { p = this.pU.use(); p.v3('uTrou', TRO); p.f('uKs', this.ks); const Z = BU.sp, n0 = 16, n1 = Math.round(BU.n * (.5 + .5 * this.hb) / 2) * 2; p.v4('uG', n0, Z, 3.7, 0).v4('uFa', -2, -1, BU.f0, BU.f1); gl.bindVertexArray(this.b0.va); gl.drawElementsInstanced(gl.TRIANGLES, this.b0.n, gl.UNSIGNED_SHORT, 0, n0 * n0); p.v4('uG', n1, Z, 3.7, 0).v4('uFa', BU.f0, BU.f1, 900, 901); gl.bindVertexArray(this.b1.va); gl.drawElementsInstanced(gl.TRIANGLES, this.b1.n, gl.UNSIGNED_SHORT, 0, n1 * n1); }
     if (A.imp.n) { p = this.pI.use(); p.f('uKs', this.ks).fv3('uFl', new Float32Array(this.fo.flatMap(f => [f[2], f[3], 0]))); bind('tM0', this.ic); bind('tM1', this.inr); p.fv3('uLeafs', new Float32Array(this.leafC.flat())); gl.bindVertexArray(A.imp.va); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, A.imp.n); }
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.enable(gl.CULL_FACE);
   }

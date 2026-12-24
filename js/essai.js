@@ -1,10 +1,10 @@
 // Monde d'essai : une partie a part, ou tout est construit, gratuit et rapide. Rien n'y est enregistre.
-import { START, DEP, POI, B, BR, NIV, OB, OB2, OB3 } from './content.js?v=dc34a0a7';
-import { fresh } from './game.js?v=dc34a0a7';
-import { SITES } from './vie.js?v=dc34a0a7';
-import { lunes, ORB } from './monde.js?v=dc34a0a7';
-import { clamp, lerp } from './math.js?v=dc34a0a7';
-const PLAN = 'foreuse,-34,462,d0 foreuse,-300,250,d1 silice,-224,478,d7 silice,70,262,d8 glace,-214,318,d14 serre,-150,500 serre,-52,520 atelier,-165,455 labo,-165,410 arsenal,-205,440 spatioport,-150,560 quartiers,-250,470 quartiers,-262,500 ecran,-128,455 hangar,-60,415 hangar,-54,440 relais,-100,480 chauffe,-75,365 chauffe,-52,350 atmos,-190,365 atmos,-225,370 lanceur,-130,330 algues,-40,385 algues,-18,400 bouclier,-20,340 fusion,-245,410 fusion,-275,430 solaire,-85,455 solaire,-70,480 solaire,-86,500 solaire,-60,496 solaire,-98,512 solaire,-74,520 solaire,-110,530 solaire,-88,540 tourelle,-20,440 tourelle,-87,470 tourelle,-140,520 tourelle,-205,476 tourelle,-220,400 tourelle,-176,335 tourelle,-100,320 tourelle,-35,364'.split(' ').map(s => { const [k, x, z, on] = s.split(','); return { k, x: +x, z: +z, on }; });
+import { START, DEP, POI, B, BR, NIV, OB, OB2, OB3 } from './content.js?v=2fa714e5';
+import { fresh } from './game.js?v=2fa714e5';
+import { SITES } from './vie.js?v=2fa714e5';
+import { lunes, ORB } from './monde.js?v=2fa714e5';
+import { clamp, lerp } from './math.js?v=2fa714e5';
+const PLAN = 'mairie,-125,376 station,-2,474 foreuse,-34,462,d0 foreuse,-300,250,d1 silice,-224,478,d7 silice,70,262,d8 glace,-214,318,d14 serre,-150,500 serre,-52,520 atelier,-165,455 labo,-165,410 arsenal,-205,440 spatioport,-150,560 quartiers,-250,470 quartiers,-262,500 ecran,-128,455 hangar,-60,415 hangar,-54,440 relais,-100,480 chauffe,-75,365 chauffe,-52,350 atmos,-190,365 atmos,-225,370 lanceur,-130,330 algues,-40,385 algues,-18,400 bouclier,-20,340 fusion,-245,410 fusion,-275,430 solaire,-85,455 solaire,-70,480 solaire,-86,500 solaire,-60,496 solaire,-98,512 solaire,-74,520 solaire,-110,530 solaire,-88,540 tourelle,-20,440 tourelle,-87,470 tourelle,-140,520 tourelle,-205,476 tourelle,-220,400 tourelle,-176,335 tourelle,-100,320 tourelle,-35,364'.split(' ').map(s => { const [k, x, z, on] = s.split(','); return { k, x: +x, z: +z, on }; });
 export const niveau = (k, n) => Math.min(n, B[k].max || 20, k === 'tourelle' || k === 'ecran' ? Math.ceil(n * .62) : 20);
 export const NIVEAUX = [1, 4, 8, 12];
 // flottes toutes pretes : [code, nom, image, composition]
@@ -29,7 +29,7 @@ const PAS = [[0, 0, 0, 0, 0, 0], [.06, .16, .14, 0, 0, 0], [.20, .42, .42, .16, 
 export function chemin(u) { u = clamp(u); let i = 1; while (i < PAS.length - 1 && u > PAS[i][0]) i++; const a = PAS[i - 1], b = PAS[i], k = (u - a[0]) / (b[0] - a[0]), v = j => lerp(a[j], b[j], k); return { p: v(1), t: v(2), w: v(3), o: v(4), v: v(5) }; }
 export const PLEIN = { fe: 5e6, si: 5e6, gl: 5e6, da: 9999 };
 export function monde(opt) { // la partie toute faite
-  const t = Date.now(), o = fresh(); return Object.assign(o, { essai: 1, name: 'Essai', born: t, t, res: { ...PLEIN }, pl: { o: 4, s: 'equilibre', x: 'lune', seed: 77 }, g: chemin(.62), h: 10, day: 12, ob: OB.length, o2: OB2.length, o3: OB3.length, map: 'o'.repeat(683), pos: [-140, 384, 2.9], rov: [-104, 398, 2.4], u: armee('tout'), co: { n: 150, m: .95, j: { mi: 50, en: 30, la: 30, ch: 30 }, a: 1, lv: 4, t0: t, so: 0 },
+  const t = Date.now(), o = fresh(); return Object.assign(o, { essai: 1, name: 'Essai', born: t, t, res: { ...PLEIN }, pl: { o: 4, s: 'equilibre', x: 'lune', seed: 77 }, g: chemin(.62), h: 10, day: 12, ob: OB.length, o2: OB2.length, o3: OB3.length, map: 'o'.repeat(683), pos: [-133, 412, .12], rov: [-104, 398, 2.4], u: armee('tout'), co: { n: 150, m: .95, j: { mi: 50, en: 30, la: 30, ch: 30 }, a: 1, lv: 4, t0: t, so: 0 },
     b: PLAN.map((q, i) => ({ id: 'e' + i, k: q.k, x: q.x, z: q.z, ry: +Math.atan2(START[0] - q.x, START[1] - q.z).toFixed(3), lv: niveau(q.k, 8), end: 0, dur: 1, ...(q.on ? { on: q.on } : {}) })),
     br: Object.fromEntries(Object.keys(BR).map(k => [k, NIV])), sp: Object.fromEntries(SITES.map(s => [s.id, 2])), f: { c3: 1, c6: 1 }, seen: Object.fromEntries([...DEP, ...POI].map(p => [p.id, 1])),
     n: { ...o.n, scan: 1, mir: 6, tuto: 3, ailes: 1, pluie: 1, vic: 1, def: 1, exp: 1, nmax: 12 }, opt: { ...o.opt, ...(opt || {}), raid: 0 } });
