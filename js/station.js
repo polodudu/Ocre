@@ -1,11 +1,11 @@
 // La station d'atterrissage : le sol s'ouvre, un plateau monte et descend, les vaisseaux civils apportent et emportent des marchandises.
 // Une seule manoeuvre a la fois ; les vaisseaux attendent sous terre, rien ne se perd quand le joueur n'est pas la.
-import { S, ev, hooks, VITE, totals, dirty } from './game.js?v=2fa714e5';
-import { RES } from './content.js?v=2fa714e5';
-import { trs, mat, clamp, lerp, smooth, TAU } from './math.js?v=2fa714e5';
-import * as Stock from './stock.js?v=2fa714e5';
-import * as Pe from './peuple.js?v=2fa714e5';
-import { icon, nf, tf } from './ui.js?v=2fa714e5';
+import { S, ev, hooks, VITE, totals, dirty } from './game.js?v=3d820b77';
+import { RES } from './content.js?v=3d820b77';
+import { trs, mat, clamp, lerp, smooth, TAU } from './math.js?v=3d820b77';
+import * as Stock from './stock.js?v=3d820b77';
+import * as Pe from './peuple.js?v=3d820b77';
+import { icon, nf, tf } from './ui.js?v=3d820b77';
 // ------------------------------------------------------------------ etat garde dans la partie : S.sta
 const INIT = () => ({ v: [], r: [], o: null, q: 0, n: 0 }); // v : vaisseaux, r : retours promis, o : demande en cours, q : heure de jeu de la prochaine, n : compteur
 const sta = () => S.sta && S.sta.v ? S.sta : (S.sta = Object.assign(INIT(), S.sta || {}));
@@ -226,7 +226,7 @@ export const STATION = {
 function remonte(J) { FO.loc(J.pl.p[0], J.pl.p[2]); if (Math.abs(FO.v) < 8.2 && M.h < -8.9) { M.ac = 1; M.hc = 1; M.sort = 9; return; } J.fondu(() => { J.pl.p = [px(0, 12.4), O.y + 1.05, pz(0, 12.4)]; J.pl.v = [0, 0, 0]; FO.dedans = 0; }); }
 const nomV = v => v.p ? `Le ${v.de}` : v.moi ? 'La navette' : `Un vaisseau ${/^[aeiouyéèêîâ]/i.test(v.de) ? "d'" : 'de '}${v.de}`;
 // un mot quand quelque chose vient d'arriver, seulement si on joue
-ev.sub('station', (t, v, quiet) => { const J = JJ; if (quiet || !J || !J.ui || !J.chezMoi) return; if (t === 'pose') { J.ui.toast(vide(v.c) ? `${nomV(v)} est à quai` : v.c.ha ? `${nomV(v)} amène ${nb(v.c.ha)} passagers à accueillir` : `${nomV(v)} s'est posé, sa soute est à décharger`, false, 4600); J.sauve(); } else if (t === 'decharge') { J.bruit('get'); J.ui.toast(v.plein ? (v.c.ha ? 'Il manque des logements : ils attendent à la station' : 'Réserve pleine : le reste attend à bord') : v.c && Object.keys(v.c).length ? 'Déchargement terminé' : 'Tout est déchargé', false, 4200); J.sauve(); } });
+ev.sub('station', (t, v, quiet) => { const J = JJ; if (quiet || !J || !J.ui || !J.chezMoi || (v.auto && (t === 'pose' || (t === 'decharge' && !v.plein)))) return; if (t === 'pose') { J.ui.toast(vide(v.c) ? `${nomV(v)} est à quai` : v.c.ha ? `${nomV(v)} amène ${nb(v.c.ha)} passagers à accueillir` : `${nomV(v)} s'est posé, sa soute est à décharger`, false, 4600); J.sauve(); } else if (t === 'decharge') { J.bruit('get'); J.ui.toast(v.plein ? (v.c.ha ? 'Il manque des logements : ils attendent à la station' : 'Réserve pleine : le reste attend à bord') : v.c && Object.keys(v.c).length ? 'Déchargement terminé' : 'Tout est déchargé', false, 4200); J.sauve(); } });
 function debarque(J, n) { // la famille sort a pied par la rampe : des habitants loin du regard prennent sa place, puis vont ou bon leur semble
   const V = J.viv, c = casemate(); if (!V || !V.A || !V.co || V.dd || !c || !J.chezMoi) return; const p = J.E.pos; if (!p || Math.hypot(c.bas[0] - p[0], c.bas[2] - p[2]) > 160) return; let k = 0; for (const a of V.A) { if (k >= Math.min(n, 5)) break; if (Math.hypot(a.x - p[0], a.z - p[2]) < 50) continue; const b = V.naitre(a.i), u = 6 + (k % 2 ? 1.1 : -1.1), v = 24.4 + k * 1.5; Object.assign(a, b); a.x = px(u, v); a.z = pz(u, v); a.y = J.gy(a.x, a.z); a.yaw = O.ry; a.L = null; a.but = null; a.att = 1.2 + k * .8; a.sal = k === 0 ? 2.6 : 0; k++; }
 }

@@ -1,5 +1,5 @@
 // Caractere de chaque planete : orbite, sol et particularite, tires au sort une fois pour toutes
-import { rng } from './math.js?v=2fa714e5';
+import { rng } from './math.js?v=3d820b77';
 export const SOLS = {
   equilibre: { t: [1, 1, 1, 0], d: [.976, .868, .665], a: [.80, .46, .24], n: 'Sol équilibré', m: { fe: 1.08, si: 1.08, gl: 1.08 }, c: [1, 1, 1] },
   ferreux: { t: [1.45, .72, .46, .55], d: [.980, .835, .600], a: [.86, .40, .20], n: 'Sol ferreux', m: { fe: 1.35, si: .9 }, c: [1.05, .90, .80] },
@@ -33,3 +33,13 @@ const LN = ['Ysa', 'Tor', 'Mira', 'Solen', 'Vey', 'Kael', 'Orne', 'Lirn', 'Brume
 export const NAT = [['roche', 'Lune de roche'], ['glace', 'Lune de glace'], ['soufre', 'Lune de soufre'], ['ocean', 'Lune océan'], ['brume', 'Lune de brume'], ['braise', 'Lune de braise'], ['brisee', 'Lune brisée'], ['anneau', 'Lune à anneau']], TEINTE = { 0: null, 1: [.78, .82, .85], 2: [.75, .60, .25], 3: [.10, .25, .40], 4: [.80, .52, .22], 5: [.20, .12, .09], 6: null, 7: null };
 const PROCHE = [5, 0, 2, 5, 6, 2, 0, 7], MILIEU = [0, 3, 6, 7, 2, 1, 3, 0], LOIN = [1, 4, 7, 1, 3, 6, 4, 0]; // selon la distance au soleil
 export function lunes(pl) { const r = rng(((pl && pl.seed) || 4242) ^ 0x5bd1e9), n = pl && pl.x === 'lune' ? 2 : 1 + Math.floor(r() * 2.6), L = []; r(); for (let i = 0; i < n; i++) { const pr = pl && pl.x === 'lune' && !i, D = pr ? 9500 + r() * 3500 : 27000 * Math.pow(9, (i + r()) / n), R = pr ? 1550 + r() * 350 : 700 + r() * 1100, g = .30 + r() * .30, t = r(); L.push({ n: LN[Math.floor(r() * LN.length)], D: Math.round(D / 100) * 100, R: Math.round(R), a: Math.atan(R / D), p: 1 - Math.min(.55, .9 * Math.pow(9000 / D, .8)), dec: (r() - .5) * .7, ph: r() * 6.28, c: t < .4 ? [g * 1.12, g, g * .86] : t < .7 ? [g * .86, g * .96, g * 1.14] : [g, g, g], s: r() * 9 }); } { const q = rng((((pl && pl.seed) || 4242) * 31 + 7) | 0), o = pl ? pl.o : 4, T = o < 4 ? PROCHE : o < 7 ? MILIEU : LOIN, pris = []; q(); for (const l of L) { let k, g = 0; do k = T[Math.floor(q() * T.length)]; while (pris.includes(k) && g++ < 9); pris.push(k); l.k = k; if (TEINTE[k]) l.c = TEINTE[k]; } } const vu = new Set(); for (const l of L) { while (vu.has(l.n)) l.n = LN[(LN.indexOf(l.n) + 1) % LN.length]; vu.add(l.n); } return L.sort((a, b) => b.D - a.D); }
+
+// les trois planetes habitees du systeme, une par peuple. f0 : leur place preferee sur l'orbite
+export const VOIS = [
+  { id: 'neree', n: 'Nérée', esp: 'naut', pl: { o: 9, s: 'cristallin', x: 'geyser', seed: 2903 }, g: { p: .86, t: .60, w: .97, o: .78, v: .34 }, f0: -.23, d: "Un océan d'un pôle à l'autre, sous des plaques de glace. Les Nauts vivent dessous." },
+  { id: 'korr', n: 'Korr', esp: 'grav', pl: { o: 1, s: 'volcanique', x: 'lourd', seed: 611 }, g: { p: .62, t: .92, w: .05, o: .22, v: .10 }, f0: -.35, d: 'Des volcans, des forges naturelles, presque pas une goutte d\'eau. Les Gravs y sont chez eux.' },
+  { id: 'ilune', n: 'Ilune', esp: 'echa', pl: { o: 4, s: 'fossile', x: 'vents', seed: 1187 }, g: { p: .88, t: .74, w: .40, o: .86, v: .84 }, f0: -.12, d: 'De grandes plaines, un vent qui ne tombe jamais, et des tours de verre pour regarder les étoiles.' }];
+export const VOI = Object.fromEntries(VOIS.map(v => [v.id, v]));
+// la place libre la plus proche sur une orbite ; P : [[orbite, place], ...] deja prises
+export const libreOrbite = (o, f0, P) => { let best = f0, bs = -1e9; for (let i = -7; i <= 7; i++) { const f = i * .115; let d = 1; for (const q of P) d = Math.min(d, Math.hypot((q[0] - o) * 82, (q[1] - f) * 148) / 92); const s = d * 6 - Math.abs(f - f0); if (s > bs) { bs = s; best = f; } } return best; };
+export const placesVois = (o, P0) => { const P = [[o, 0], ...P0], L = {}; for (const v of VOIS) { L[v.id] = libreOrbite(v.pl.o, v.f0, P); P.push([v.pl.o, L[v.id]]); } return L; }; // toujours les memes pour une orbite donnee

@@ -1,9 +1,9 @@
 // Robots porteurs : ils portent les caisses des mines vers le hangar le plus proche, et celles des vaisseaux entre la station et le hangar.
 // Huit au plus, seulement pres du joueur. Les chemins contournent les batiments ; ils sont cherches par petits morceaux, une image apres l'autre.
-import { S, totals } from './game.js?v=2fa714e5';
-import { B, START } from './content.js?v=2fa714e5';
-import { clamp, damp, TAU } from './math.js?v=2fa714e5';
-import * as Sta from './station.js?v=2fa714e5';
+import { S, totals } from './game.js?v=3d820b77';
+import { B, START } from './content.js?v=3d820b77';
+import { clamp, damp, TAU } from './math.js?v=3d820b77';
+import * as Sta from './station.js?v=3d820b77';
 const MAXI = 8, PAS = 3, LOIN = 150, MINES = { foreuse: 1, silice: 1, glace: 1 }, ECH = 1.28; // PAS : maille de la grille, en metres
 // ------------------------------------------------------------------ la grille : ce qui bloque le passage autour de la base
 const G = { ok: 0, x: 0, z: 0, n: 0, m: 0, b: null, h: null, g: null, p: null, e: null, tas: null, nt: 0 }; let etape = 0, attend = 0, JJ = null;

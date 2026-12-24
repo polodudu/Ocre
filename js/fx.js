@@ -1,7 +1,7 @@
 // Particules, faisceaux, pluie, neige et tempetes de poussiere
-import { gl, Prog, buffer, vao, bind } from './gl.js?v=2fa714e5';
-import { COMMON, HEIGHT } from './glsl.js?v=2fa714e5';
-import { clamp, smooth } from './math.js?v=2fa714e5';
+import { gl, Prog, buffer, vao, bind } from './gl.js?v=3d820b77';
+import { COMMON, HEIGHT } from './glsl.js?v=3d820b77';
+import { clamp, smooth } from './math.js?v=3d820b77';
 const MAX = 900, BMAX = 640;
 // type : 0 fumee/vapeur (eclairee) 1 lueur additive 2 poussiere
 export class Fx {

@@ -1,0 +1,40 @@
+// Ce que disent les trois voisins. {p} : la planete du joueur, {q} et {x} : des marchandises, {n} : un nombre de personnes
+export const VOIX = {
+  neree: {
+    qui: 'Oumi', des: 'des Nauts', c: '#58c8d8',
+    bonjour: "Une lumière neuve sur {p} ! Ici Oumi, des Nauts de Nérée. Chez nous, tout est mer et glace. Et toi, de quoi as-tu soif ?",
+    rep: { salut: "Ta voix est arrivée toute chaude. Ici, on fait une ronde de lumière quand un voisin se réveille. Ce soir, elle est pour toi.", qui: "Huit bras chacun, quarante villes sous la glace et pas une seule porte. Quand tu viendras, il suffira de plonger.",
+      vie: ["Le matin, nous jardinons les algues. Le soir, nous remontons écouter la glace craquer. Elle chante mieux que nous.", "Les petits apprennent à nager avant de savoir compter. Nos factures sont donc toujours un peu fausses, en ta faveur.", "Nos lacs débordent au printemps. Le reste de l'année, ils débordent aussi."],
+      nouv: ["Une ville haute a cogné un iceberg. Nous lui avons quand même demandé pardon.", "Korr a encore fondu une montagne. Ils disent que c'était un caillou.", "Ilune nous a envoyé la carte de nos propres fonds marins. Ils avaient trouvé trois villes de plus.", "La nuit, {p} brille un peu plus qu'avant. Nous la montrons aux petits."] },
+    besoin: { fe: "Une coque s'est fendue dans la ville basse. Il nous faudrait {q}. Nous t'enverrions {x}.", si: "Nos hublots sont fatigués. Avec {q}, on y verrait clair. Nous t'enverrions {x}.", da: "Nos cartes des courants sont perdues. Tu aurais {q} ? Nous t'enverrions {x}." },
+    offre: 'La marée a été bonne. Un cargo peut partir tout de suite : {q} contre {x}.', famille: "Une famille de la ville haute rêve de ciel ouvert. Ils sont {n}. Tu leur ferais une place chez toi ?", cadeau: "Rien à demander aujourd'hui. Juste {q} pour toi, parce que la journée est belle.",
+    merci: ["Les petits ont dessiné ta planète sur la glace. Merci.", "Nous n'oublierons pas. Et l'eau n'oublie jamais rien."], tard: "Ce n'est rien, la marée est passée. Une autre fois.",
+    palier: ['', "Quand quelqu'un dit ton nom ici, tout le monde sait maintenant de qui on parle.", 'Nos pilotes connaissent la route de {p} par cœur. Nous te ferons de meilleurs prix.', "Tu fais partie de la famille. Si tu veux plus que du commerce, demande-nous une alliance.", "C'est dit, et l'eau l'a entendu : qui touche à {p} touche à Nérée."],
+    avis: { mieux: "C'est beaucoup ! On ne l'oubliera pas.", oui: "Ça coule de source. D'accord.", presque: 'On y est presque. Un tout petit peu plus ?', non: "Là, c'est nous qui nous noyons." },
+    vu: "Nous avons repêché tes sondes. Elles tournaient en rond, les pauvres. La prochaine fois, demande, c'est plus simple.", rompre: "L'alliance s'arrête là. La porte reste ouverte : nous n'en avons pas.", vol: 'Un de nos cargos est passé près de {o}. Il a vu {d}. Fais attention à toi.', dit: "Un courant nous l'a soufflé : " },
+  korr: {
+    qui: 'Dolm', des: 'des Gravs', c: '#ffa64d',
+    bonjour: "Ici Dolm. Korr. Nous sommes les Gravs. Nous avons vu ta lumière. Chez nous : du fer, du feu, pas d'eau. Et toi ?",
+    rep: { salut: "Bien. Nous t'avons attendu neuf mille ans. Ce n'est pas un reproche.", qui: 'Des pierres qui marchent. Un jardin sur le dos. Le mien a trois cents ans. Il donne des prunes.',
+      vie: ["On s'assoit. On regarde la lave. Quand elle change de couleur, on parle. C'était mardi.", 'Nous dormons un hiver sur deux. Le travail attend. Il attend très bien.', 'Il pleut parfois. Tous les six ans. Tout le monde sort.'],
+      nouv: ['La montagne du sud est tombée. Elle nous gênait depuis longtemps.', 'Nérée a envoyé un cargo de glace. Il a fondu en route. Nous avons bu quand même.', 'Les Échas nous ont demandé notre poids. Nous réfléchissons à la réponse.', "Rien. C'est une bonne nouvelle."] },
+    besoin: { gl: 'Les jardins ont soif. {q}. Nous donnons {x}.', vi: 'Mauvaise récolte. {q}, si tu peux. Nous donnons {x}.', da: "Nous avons oublié une recette d'acier. {q} aideraient. Nous donnons {x}." },
+    offre: "Nos entrepôts penchent. {q} contre {x}. C'est du solide.", famille: 'Une famille veut voir des arbres. Ils sont {n}. Ils mangent peu et portent beaucoup. Tu as de la place ?', cadeau: 'Tiens. {q}. Ne demande pas pourquoi.',
+    merci: ["C'est bien. La pierre se souvient.", "Merci. C'est un mot rare ici."], tard: 'Pas cette fois. Ce sera dans cent ans. Ou demain.',
+    palier: ['', 'Nous avons gravé ton nom. Petit. En bas.', 'Ton nom est plus haut sur le mur. Les prix sont meilleurs.', 'Ton nom est à côté des nôtres. Demande une alliance. Nous dirons oui.', 'Gravé. {p} et Korr. Qui attaque {p} attaque la montagne.'],
+    avis: { mieux: 'Trop. Nous prenons. Nous nous souviendrons.', oui: 'Juste.', presque: 'Presque.', non: 'Non. Trop cher.' },
+    vu: 'Nous avons marché sur tes sondes. Sans faire exprès. Enfin, un peu.', rompre: 'Bien. Nous effaçons ton nom. Pas profond. Il reviendra.', vol: '{o}. Nous avons regardé. {d}.', dit: 'Écoute. ' },
+  ilune: {
+    qui: 'Sissel', des: 'des Échas', c: '#7fe08a',
+    bonjour: "Trois éclairs, puis un quatrième : tes réacteurs. Nous les avons comptés. Ici Sissel, des Échas d'Ilune. Nous avons des plaines, du vent, du verre et mille questions.",
+    rep: { salut: "Moi aussi. Première question : pourquoi deux jambes ? Avec trois, on tient tellement mieux.", qui: 'Des marcheurs. Trois pattes, deux mains, et une vue qui porte à quarante kilomètres. Nous notons tout. C\'est plus fort que nous.',
+      vie: ["Nous montons à la tour le matin et nous redescendons le soir. Entre les deux, nous regardons. Personne ne s'en lasse.", 'Nous parlons en sifflant. Par grand vent, une phrase peut traverser la plaine et revenir changée.', 'Le vent casse nos vitres onze fois par jour. Nous faisons donc du très bon verre.'],
+      nouv: ['Hier, {p} a gagné un nuage. Un petit, au sud. Nous avons vérifié deux fois.', "Nous avons compté les habitants de Korr. Personne n'a bougé pendant le comptage. C'était reposant.", 'Les anneaux ont perdu neuf cailloux cette semaine. Nous cherchons les neuf.', "Quelqu'un siffle faux depuis trois jours. L'enquête avance."] },
+    besoin: { fe: 'Un pylône est tombé. Calcul fait, il manque {q}. Nous offrons {x}.', gl: 'Nos citernes baissent de quatre pour cent par jour. Il nous faudrait {q}. Nous offrons {x}.', vi: 'Les semis ont une saison de retard. Peux-tu nous avancer {q} ? Nous offrons {x}.' },
+    offre: 'Nos réserves dépassent la ligne rouge. {q} contre {x}, si le calcul te va.', famille: "Une famille de {n} personnes a choisi {p} après avoir étudié onze planètes. Elle attend ta réponse avec impatience.", cadeau: 'Retrouvé au fond d\'un placard : {q}. D\'après nos calculs, tu en feras un meilleur usage que nous.',
+    merci: ['Bien reçu, bien pesé, bien rangé. Merci.', 'Nous t\'avons mis la meilleure note. Elle existe, elle s\'appelle « voisin ».'], tard: 'Délai dépassé, rien de grave. Nous referons le calcul.',
+    palier: ['', 'Nous avons ouvert un cahier à ton nom. Il a déjà quatre pages.', 'Ton cahier est devenu une étagère. Nos prix baissent en conséquence.', "Nous avons arrêté de noter : avec les amis, ce n'est plus la peine. Une alliance serait logique.", 'Alliance conclue. Nos guetteurs surveillent aussi ton ciel, maintenant.'],
+    avis: { mieux: "C'est plus que le compte. C'est noté, et c'est gentil.", oui: 'Le compte est bon.', presque: 'Il manque quelques pour cent.', non: "L'addition est fausse. Pour nous." },
+    vu: 'Des sondes en orbite basse, très jolies. Nous les avons dessinées avant de te les rendre. Enfin, une partie.', rompre: "Fin de l'alliance, c'est noté. Le cahier reste ouvert.", vol: 'Observation de {o}, juste à deux pour cent près : {d}.', dit: "D'après nos calculs, " } };
+// ce que Paul peut repondre
+export const DIT = { salut: 'Enchanté !', qui: 'Qui êtes-vous ?', troc: 'Que peut-on échanger ?', vie: 'Comment vit-on chez vous ?', nouv: 'Quelles nouvelles ?', conseil: 'Un conseil ?', ally: "Et si on s'alliait ?" };

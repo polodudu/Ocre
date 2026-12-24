@@ -1,13 +1,13 @@
 // Menu : tout ce qui n'a pas besoin de rester a l'ecran pendant qu'on joue
-import { casesPlus } from './greffes.js?v=2fa714e5';
-import { S, best, busy, slots, hab, stage, objective, objective2, objective3, niv, can, bcost, lab, totals } from './game.js?v=2fa714e5';
-import { ARMEE, BR, NIV, RES, STAGES } from './content.js?v=2fa714e5';
-import { SITES } from './vie.js?v=2fa714e5';
-import * as Lg from './ligne.js?v=2fa714e5';
-import * as Wr from './guerre.js?v=2fa714e5';
-import * as Col from './colonie.js?v=2fa714e5';
-import * as Stock from './stock.js?v=2fa714e5';
-import { $, icon, nf, tf, hm, listCost, momt, dial, turnDial } from './ui.js?v=2fa714e5';
+import { casesPlus } from './greffes.js?v=3d820b77';
+import { S, best, busy, slots, hab, stage, objective, objective2, objective3, niv, can, bcost, lab, totals } from './game.js?v=3d820b77';
+import { ARMEE, BR, NIV, RES, STAGES } from './content.js?v=3d820b77';
+import { SITES } from './vie.js?v=3d820b77';
+import * as Lg from './ligne.js?v=3d820b77';
+import * as Wr from './guerre.js?v=3d820b77';
+import * as Col from './colonie.js?v=3d820b77';
+import * as Stock from './stock.js?v=3d820b77';
+import { $, icon, nf, tf, hm, listCost, momt, dial, turnDial } from './ui.js?v=3d820b77';
 const s_ = n => n > 1 ? 's' : '';
 export class Menu {
   constructor(on, ui) { this.on = on; this.ui = ui; const E = $('accueil'); E.addEventListener('pointerdown', e => e.stopPropagation()); E.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; e.stopPropagation(); on.sound('tap'); this.va(b.dataset.m); }); }

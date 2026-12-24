@@ -1,9 +1,9 @@
 // Troupes et vaisseaux : dessin en nombre, jambes animees par la carte graphique, couleurs de camp
-import { gl, Prog, buffer } from './gl.js?v=2fa714e5';
-import { COMMON, FRAME } from './glsl.js?v=2fa714e5';
-import { FS } from './structs.js?v=2fa714e5';
-import { loadModels, instVao, VIN } from './models.js?v=2fa714e5';
-import { ballIn, clamp } from './math.js?v=2fa714e5';
+import { gl, Prog, buffer } from './gl.js?v=3d820b77';
+import { COMMON, FRAME } from './glsl.js?v=3d820b77';
+import { FS } from './structs.js?v=3d820b77';
+import { loadModels, instVao, VIN } from './models.js?v=3d820b77';
+import { ballIn, clamp } from './math.js?v=3d820b77';
 export const FILES = {}; // armee.png et geants.png arrivent apres le demarrage
 const KIND = { commando: 1, traqueur: 2, colosse: 3, arche: 4, porteur: 2, porteurc: 2, navette: 5, navettep: 5 }, GE = { cargo: 184, recup: 220, croiseur: 268, spectre: 176, cuirasse: 700, arche: 1500, titan: 2500, leviathan: 1700 }, SOMBRE = { navette: .40, navettep: .34, cargo: .55, recup: .55, croiseur: 1, spectre: 1, cuirasse: 1, arche: 1, titan: 1, leviathan: 1 }, MAXI = 160;
 // position d'un sommet : membres, puis orientation. iA : place et cap ; iB : phase ou roulis, marche ou assiette, camp + eclat, taille

@@ -1,12 +1,13 @@
 // Armee : troupes, vaisseaux, flottes, avant-postes des Orphelins, raids, pillage et reparations
-import { S, VITE, ev, hooks, totals, pay, can, best, has, mod, hab, dirty, cost, dur, busy, slots, manque, dit, PLUS, niv } from './game.js?v=2fa714e5';
-import { B, START, RES } from './content.js?v=2fa714e5';
-import { U, TROUPES, NAVIRES, resoudre, ecranHp, pwr } from './combat.js?v=2fa714e5';
-import { rng, clamp } from './math.js?v=2fa714e5';
+import { S, VITE, ev, hooks, totals, pay, can, best, has, mod, hab, dirty, cost, dur, busy, slots, manque, dit, PLUS, niv } from './game.js?v=3d820b77';
+import { B, START, RES } from './content.js?v=3d820b77';
+import { U, TROUPES, NAVIRES, resoudre, ecranHp, pwr } from './combat.js?v=3d820b77';
+import { rng, clamp } from './math.js?v=3d820b77';
 export const BASE_R = 62; // rayon de la base defendue, autour du module
 const G3 = ['fe', 'si', 'gl']; PLUS.push(() => ({ pop: Math.pow(1.1, niv('pe')) }));
 // ---------------------------------------------------------------- effectifs
-export const enVol = k => S.fl.reduce((a, f) => a + (f.u[k] || 0), 0), enFile = k => [...S.tq, ...S.sq].reduce((a, q) => a + (q.k === k ? q.n : 0), 0);
+export const ALLIES = { renforts: () => null, delai: () => 150000 }; // rempli par voisins.js : { u, de } ajoutes a la defense, et temps entre l'alerte et le raid
+export const enVol = k => S.fl.reduce((a, f) => a + (f.u[k] || 0), 0) + (k === 'sonde' && S.ca ? S.ca.reduce((a, c) => a + (c.st ? 0 : c.nb), 0) : 0), enFile = k => [...S.tq, ...S.sq].reduce((a, q) => a + (q.k === k ? q.n : 0), 0);
 export const total = k => (S.u[k] || 0) + enVol(k) + enFile(k);
 export const capT = lv => lv > 0 ? Math.round(12 * Math.pow(lv, 1.35)) : 0, capQ = lv => lv > 0 ? Math.round(8 * Math.pow(lv, 1.35)) : 0;
 export const popMax = () => Math.floor(S.b.reduce((a, b) => a + (b.k === 'quartiers' && b.lv && !b.dmg ? 9 * Math.pow(b.lv, 1.3) : 0), 0) * (.5 + 1.5 * hab()) * mod('pop'));
@@ -77,21 +78,24 @@ export function cfgPoste(id, l, u, seed) { const p = POSTE[id], g = garnison(id,
 // ---------------------------------------------------------------- defense de la base
 export const nbTour = () => S.b.filter(b => b.k === 'tourelle' && b.lv && !b.dmg && protege(b)).length;
 export const protege = b => Math.hypot(b.x - START[0], b.z - START[1]) < 240;
-export function cfgBase(att, seed, dir, s = S, m = mod) { return { seed, cx: START[0], cz: START[1], R: BASE_R, dir, def: { u: [...TROUPES, 'chasseur', 'bombardier', 'croiseur', 'spectre', 'cuirasse', 'arche', 'titan'].reduce((o, k) => { if (s.u[k]) o[k] = s.u[k]; return o; }, {}), m: bonus(s, m) }, tours: s.b.filter(b => b.k === 'tourelle' && b.lv && !b.dmg && protege(b)).map(b => ({ id: b.id, x: b.x, z: b.z, lv: b.lv })), ecran: Math.round(s.b.reduce((a, b) => a + (b.k === 'ecran' && b.lv && !b.dmg ? ecranHp(b.lv) : 0), 0) * m('ecr')), obs: obstacles(s.b, ...START), att }; }
+const avec = (u, R) => { if (R) for (const k in R.u) u[k] = (u[k] || 0) + R.u[k]; return u; }; // l'armee de la base et ce que les allies envoient
+export function cfgBase(att, seed, dir, s = S, m = mod) { const R = s === S ? ALLIES.renforts() : s.ren || null; return { ...(R ? { ren: R } : {}), seed, cx: START[0], cz: START[1], R: BASE_R, dir, def: { u: avec([...TROUPES, 'chasseur', 'bombardier', 'croiseur', 'spectre', 'cuirasse', 'arche', 'titan'].reduce((o, k) => { if (s.u[k]) o[k] = s.u[k]; return o; }, {}), R), m: bonus(s, m) }, tours: s.b.filter(b => b.k === 'tourelle' && b.lv && !b.dmg && protege(b)).map(b => ({ id: b.id, x: b.x, z: b.z, lv: b.lv })), ecran: Math.round(s.b.reduce((a, b) => a + (b.k === 'ecran' && b.lv && !b.dmg ? ecranHp(b.lv) : 0), 0) * m('ecr')), obs: obstacles(s.b, ...START), att }; }
 export function raid(l) { const u = {}, n = Math.round(4 * Math.pow(1.42, l - 1)); if (l > 4) u.colosse = Math.round(n * .10); u.traqueur = Math.max(4, Math.min(84, n - (u.colosse || 0) * 5)); if (l > 2) u.chasseur = clamp(Math.round(1.3 * Math.pow(1.34, l - 3)), 1, 36); if (l > 5) u.bombardier = clamp(Math.round(Math.pow(1.3, l - 6)), 1, 14); if (l > 6) u.croiseur = clamp(Math.round(Math.pow(1.28, l - 7)), 1, 6); if (l > 9) u.cuirasse = clamp(Math.floor((l - 8) / 2), 1, 4); if (l > 12) u.leviathan = 1; u.barge = Math.ceil(((u.colosse || 0) * 6 + u.traqueur) / 12); return u; }
 export const abri = () => 400 + .12 * totals().cap; // part du stock qu'un pillard ne trouve jamais
 const CASSE = ['solaire', 'foreuse', 'silice', 'glace', 'chauffe', 'atmos', 'algues', 'serre', 'fusion'];
 export function subir(cfg, r, o) { // consequences d'une attaque sur la base ; o : { n, k, l, soute }
-  for (const k in r.pD) S.u[k] = Math.max(0, (S.u[k] || 0) - r.pD[k]); const R = { id: o.id || 'd' + S.t.toString(36), t: S.t, k: 'def', n: o.n, l: o.l, cfg, r, vu: 1 }; for (const id of r.tours) { const b = S.b.find(b => b.id === id); if (b) b.dmg = 1; } if (r.ec) for (const b of S.b) if (b.k === 'ecran') b.dmg = 1;
+  const al = cfg.ren ? cfg.ren.u : {}, moi = {}, eux = {}; for (const k in r.pD) { const a = Math.min(r.pD[k], al[k] || 0), n = r.pD[k] - a; if (a) eux[k] = a; if (n) moi[k] = n; if (n) S.u[k] = Math.max(0, (S.u[k] || 0) - n); } // les allies encaissent d'abord
+  const R = { id: o.id || 'd' + S.t.toString(36), t: S.t, k: 'def', n: o.n, l: o.l, cfg, r: cfg.ren ? { ...r, pD: moi } : r, vu: 1 }; if (cfg.ren) R.ren = { de: cfg.ren.de, u: cfg.ren.u, p: eux }; for (const id of r.tours) { const b = S.b.find(b => b.id === id); if (b) b.dmg = 1; } if (r.ec) for (const b of S.b) if (b.k === 'ecran') b.dmg = 1;
   if (r.win) { const A = abri(), l = {}; for (const q of G3) l[q] = Math.max(0, S.res[q] - A) * .35; R.butin = o.butin ? Object.fromEntries(Object.keys(o.butin).map(q => [q, Math.min(o.butin[q], Math.floor(S.res[q]))])) : partage(l, o.soute); for (const q in R.butin) S.res[q] -= R.butin[q]; const rr = rng(cfg.seed + 11), L = S.b.filter(b => b.lv && !b.dmg && !b.end && CASSE.includes(b.k) && protege(b)); R.casse = []; for (let i = 0; i < Math.min(3, 1 + Math.floor(L.length / 5)) && L.length; i++) { const b = L.splice(Math.floor(rr() * L.length), 1)[0]; b.dmg = 1; R.casse.push(b.k); } }
   else { const v = valeur(r.pA) * (.25 + Math.min(.35, .18 * (S.u.recup || 0))); R.debris = { fe: Math.round(v * .6), si: Math.round(v * .4) }; for (const q in R.debris) S.res[q] += R.debris[q]; S.n.def = (S.n.def || 0) + 1; }
   dirty(); return rapport(R);
 }
+export const complet = R => R.ren ? { ...R.r, pD: avec({ ...R.r.pD }, { u: R.ren.p }) } : R.r; // le resultat avec les pertes des allies, pour l'autre joueur
 export const prixRep = b => { const c = cost(B[b.k], b.lv - 1); for (const r in c) c[r] = Math.max(1, Math.round(c[r] * .3)); return c; }, durRep = b => VITE.on ? 4 : Math.max(5, dur(b.k, b.lv - 1) * .25);
 export function reparer(b) { if (!b.dmg || b.end) return 0; const c = prixRep(b); if (!can(c) || busy() >= slots()) return 0; pay(c); b.fix = 1; b.dur = durRep(b); b.end = S.t + b.dur * 1000; return 1; }
 // ---------------------------------------------------------------- raids des Orphelins, seulement pendant qu'on joue
 export function guet(now, libre) { // appele chaque demi-seconde ; renvoie 'alerte' ou 'arrive'
   const R = S.rd; if (!S.opt.raid || !has('arsenal')) return null; if (R.in) { if (now >= R.in.t) { if (now - R.in.t > 60000) { R.in = null; R.p = S.n.play + 600; return null; } return libre ? 'arrive' : null; } return null; }
-  if (!R.p) R.p = S.n.play + 600; if (S.n.play < R.p || S.t < (S.pr || 0) || !libre) return null; const l = R.l || 1, r = rng(now % 1e9 | 0); R.in = { t: now + 150000, l, seed: Math.floor(r() * 1e9), dir: +(r() * 6.28).toFixed(2) }; return 'alerte';
+  if (!R.p) R.p = S.n.play + 600; if (S.n.play < R.p || S.t < (S.pr || 0) || !libre) return null; const l = R.l || 1, r = rng(now % 1e9 | 0); R.in = { t: now + ALLIES.delai(), l, seed: Math.floor(r() * 1e9), dir: +(r() * 6.28).toFixed(2) }; return 'alerte';
 }
 export function finRaid(win) { const R = S.rd; R.l = clamp((R.l || 1) + (win ? -1 : 1), 1, 15); R.in = null; R.p = S.n.play + 2300 + Math.random() * 1300; } // win : les attaquants ont gagne

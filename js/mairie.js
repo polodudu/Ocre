@@ -1,12 +1,12 @@
 // Hotel de ville : regles et branchements. La salle est dans salle-mairie.js, les vues dans aerien.js, drone.js et cameras.js
-import { S, PLUS, best } from './game.js?v=2fa714e5';
-import { U } from './combat.js?v=2fa714e5';
-import { panneau } from './greffes.js?v=2fa714e5';
-import { nf, tf } from './ui.js?v=2fa714e5';
-import { HOTEL, LIEUX, ECR, batiments, recaler, auDehors } from './salle-mairie.js?v=2fa714e5';
-import { survoler, pas as pasA, pieces } from './aerien.js?v=2fa714e5';
-import { piloter } from './drone.js?v=2fa714e5';
-import { regarder, mur, eteindre, lunette, perime } from './cameras.js?v=2fa714e5';
+import { S, PLUS, best } from './game.js?v=3d820b77';
+import { U } from './combat.js?v=3d820b77';
+import { panneau } from './greffes.js?v=3d820b77';
+import { nf, tf } from './ui.js?v=3d820b77';
+import { HOTEL, LIEUX, ECR, batiments, recaler, auDehors } from './salle-mairie.js?v=3d820b77';
+import { survoler, pas as pasA, pieces } from './aerien.js?v=3d820b77';
+import { piloter } from './drone.js?v=3d820b77';
+import { regarder, mur, eteindre, lunette, perime } from './cameras.js?v=3d820b77';
 PLUS.push(() => { const l = Math.min(5, best('mairie')); if (!l) return {}; const k = 1 + .03 * l; return { fe: k, si: k, gl: k, da: k, e: k }; }); // chaque niveau : toute la production + 3 %
 let J = null; const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // ------------------------------------------------------------------ ce qu'on fait dans la grande salle
@@ -28,10 +28,10 @@ const tactique = {
       return `<div class="tc${e.t ? ' off' : ''}"><i style="--k:${e.t ? '#6b5a50' : vu ? '#6cc6e6' : '#e0714a'}"></i><div><b>${p.n}</b><span>${s}</span></div>${v ? `<em data-vol="${v.id}"></em>` : e.t ? '' : `${vu ? '' : `<button class="btn alt" data-a="t-esp" data-v="${p.id}" ${so ? '' : 'disabled'}>Espionner</button>`}<button class="btn${vu ? '' : ' alt'}" data-a="sys" data-v="${p.id}" ${arme ? '' : 'disabled'}>Attaquer</button>`}</div>`; }).join('');
     const V = S.fl.map(f => `<div class="log"><h3>${quoi(f)} ${esc(f.n)}<em data-vol="${f.id}"></em></h3><p>${ui.liste(f.u)}.</p>${!f.st && !f.att ? `<button class="btn alt" data-a="rappel" data-v="${f.id}">Rappeler</button>` : ''}</div>`).join('');
     const H = S.rp.slice(0, 6).map(q => `<div class="bat"><b>${esc(ui.titre(q))}</b><span>Il y a ${tf((S.t - q.t) / 1000)}</span>${q.vide ? '' : `<div class="two">${q.cfg || q.ami && q.k !== 'def' ? `<button class="btn" data-a="voir" data-v="${q.id}">Revoir</button>` : ''}<button class="btn alt" data-a="bilan" data-v="${q.id}">Détails</button></div>`}</div>`).join('');
-    return `<div class="tac"><section><div class="cat">Cibles</div>${T}${port ? so ? '' : '<p class="note">Fabrique une sonde au spatioport pour espionner.</p>' : '<p class="note">Il te faut un spatioport pour envoyer une sonde ou une flotte.</p>'}<button class="btn alt" data-a="sys">Voir tout le système</button></section><section><div class="cat">En route<b>Ton armée : ${nf(W.valeur(S.u) / 100)}</b></div>${R ? `<div class="log raid"><h3>Raid en approche<em data-raid></em></h3><p>Il vise ta base. Tes tourelles et ton laser comptent.</p></div>` : ''}${V || (R ? '' : '<div class="log"><p>Aucune flotte dans le ciel.</p></div>')}<div class="cat">Batailles</div>${H || '<div class="log"><p>Tes combats seront gardés ici, à revoir quand tu veux.</p></div>'}</section></div>`;
+    return `<div class="tac"><section><div class="cat">Cibles</div>${T}${port ? so ? '' : '<p class="note">Fabrique une sonde au spatioport pour espionner.</p>' : '<p class="note">Il te faut un spatioport pour envoyer une sonde ou une flotte.</p>'}<button class="btn alt" data-a="t-camp">Campagnes d'espionnage</button><button class="btn alt" data-a="sys">Voir tout le système</button></section><section><div class="cat">En route<b>Ton armée : ${nf(W.valeur(S.u) / 100)}</b></div>${R ? `<div class="log raid"><h3>Raid en approche<em data-raid></em></h3><p>Il vise ta base. Tes tourelles et ton laser comptent.</p></div>` : ''}${V || (R ? '' : '<div class="log"><p>Aucune flotte dans le ciel.</p></div>')}<div class="cat">Batailles</div>${H || '<div class="log"><p>Tes combats seront gardés ici, à revoir quand tu veux.</p></div>'}</section></div>`;
   },
   sig: () => S.fl.map(f => f.id + (f.st || 0) + (f.att || '')).join() + '|' + S.rp.map(r => r.id).join() + '|' + J.Wr.POSTES.map(p => { const e = J.Wr.etat(p.id); return e.l + (e.t ? 'r' : '') + (e.spy ? e.spy.l : ''); }).join() + '|' + (S.u.sonde || 0) + (raid() ? 'R' : ''),
-  action(ui, a, v) { if (a !== 't-esp') return 0; const p = J.Wr.POSTES.find(q => q.id === v); if (ui.on.lancer({ id: p.id, n: p.n, o: p.o }, { sonde: 1 }, 'esp')) ui.render(); return 1; },
+  action(ui, a, v) { if (a === 't-camp') { ui.open('espions'); return 1; } if (a !== 't-esp') return 0; const p = J.Wr.POSTES.find(q => q.id === v); if (ui.on.lancer({ id: p.id, n: p.n, o: p.o }, { sonde: 1 }, 'esp')) ui.render(); return 1; },
   vivant() { const e = document.querySelector('#p-body [data-raid]'), R = raid(); if (e && R) { const t = tf((R.t - S.t) / 1000); if (e.textContent !== t) e.textContent = t; } } };
 // ------------------------------------------------------------------ branchements
 export const MAIRIE = {

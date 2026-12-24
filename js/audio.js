@@ -1,6 +1,6 @@
 // Tous les sons sont fabriques en direct, aucun fichier audio
-import { son } from './greffes.js?v=2fa714e5';
-import { clamp, lerp, smooth } from './math.js?v=2fa714e5';
+import { son } from './greffes.js?v=3d820b77';
+import { clamp, lerp, smooth } from './math.js?v=3d820b77';
 export class Sound {
   constructor() { this.on = 1; this.mus = 1; this.c = null; this.v = {}; }
   start() {
