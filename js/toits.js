@@ -1,7 +1,7 @@
 // Volumes des batiments : on vole autour, on se pose sur les toits, on ne traverse rien.
 // data/toits.png (fait par outils/toits.py) donne, tous les 50 cm, la distance a la matiere : negative dedans, positive dehors.
-import { packed } from './data.js?v=3d820b77';
-import { KIT } from './structs.js?v=3d820b77';
+import { packed } from './data.js?v=2d6470d1';
+import { KIT } from './structs.js?v=2d6470d1';
 const V = {}, K0 = 1.9 / 255; let job = null; // V : modele -> couches { a, x, y, z, nx, ny, nz, t niveau, r piece qui tourne, f fusee, g repousse }
 export const pret = () => !!V.ok;
 export function charge() { return job || (job = lit().catch(e => { console.warn('toits', e.message); setTimeout(() => { job = null; }, 20000); })); }

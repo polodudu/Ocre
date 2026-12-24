@@ -1,12 +1,12 @@
 // Hotel de ville : regles et branchements. La salle est dans salle-mairie.js, les vues dans aerien.js, drone.js et cameras.js
-import { S, PLUS, best } from './game.js?v=3d820b77';
-import { U } from './combat.js?v=3d820b77';
-import { panneau } from './greffes.js?v=3d820b77';
-import { nf, tf } from './ui.js?v=3d820b77';
-import { HOTEL, LIEUX, ECR, batiments, recaler, auDehors } from './salle-mairie.js?v=3d820b77';
-import { survoler, pas as pasA, pieces } from './aerien.js?v=3d820b77';
-import { piloter } from './drone.js?v=3d820b77';
-import { regarder, mur, eteindre, lunette, perime } from './cameras.js?v=3d820b77';
+import { S, PLUS, best } from './game.js?v=2d6470d1';
+import { U } from './combat.js?v=2d6470d1';
+import { panneau } from './greffes.js?v=2d6470d1';
+import { nf, tf } from './ui.js?v=2d6470d1';
+import { HOTEL, LIEUX, ECR, batiments, recaler, auDehors } from './salle-mairie.js?v=2d6470d1';
+import { survoler, pas as pasA, pieces } from './aerien.js?v=2d6470d1';
+import { piloter } from './drone.js?v=2d6470d1';
+import { regarder, mur, eteindre, lunette, perime } from './cameras.js?v=2d6470d1';
 PLUS.push(() => { const l = Math.min(5, best('mairie')); if (!l) return {}; const k = 1 + .03 * l; return { fe: k, si: k, gl: k, da: k, e: k }; }); // chaque niveau : toute la production + 3 %
 let J = null; const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // ------------------------------------------------------------------ ce qu'on fait dans la grande salle

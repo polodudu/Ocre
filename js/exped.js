@@ -1,9 +1,9 @@
 // Expeditions sur les lunes : trajet, sejour, decouvertes tirees au sort, carnet de bord et reliques
-import { S, VITE, ev, best, dirty, PLUS, manque } from './game.js?v=3d820b77';
-import { U, TROUPES } from './combat.js?v=3d820b77';
-import { EXP, valeur, soute, partage, rapport, places, charge } from './guerre.js?v=3d820b77';
-import { lunes } from './monde.js?v=3d820b77';
-import { rng, clamp } from './math.js?v=3d820b77';
+import { S, VITE, ev, best, dirty, PLUS, manque } from './game.js?v=2d6470d1';
+import { U, TROUPES } from './combat.js?v=2d6470d1';
+import { EXP, valeur, soute, partage, rapport, places, charge } from './guerre.js?v=2d6470d1';
+import { lunes } from './monde.js?v=2d6470d1';
+import { rng, clamp } from './math.js?v=2d6470d1';
 export const SEJOURS = [['Courte', 600], ['Longue', 3600], ['Une nuit', 28800]];
 // r : danger ; g : ce que le sol donne ; sc, vi, ep : science, vie, epaves ; rel : relique (nom, texte, effet)
 export const LUNE = [

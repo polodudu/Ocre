@@ -1,16 +1,16 @@
 // Le panneau « Voisins » : messages, commerce, alliances, avec les planetes du jeu et avec les vrais amis ; et le panneau des campagnes d'espionnage
-import { S, VITE, best } from './game.js?v=3d820b77';
-import { RES } from './content.js?v=3d820b77';
-import { VOI, VOIS } from './monde.js?v=3d820b77';
-import { VOIX, DIT } from './voix.js?v=3d820b77';
-import { clamp } from './math.js?v=3d820b77';
-import { U } from './combat.js?v=3d820b77';
-import * as Sta from './station.js?v=3d820b77';
-import * as Lg from './ligne.js?v=3d820b77';
-import * as V from './voisins.js?v=3d820b77';
-import * as Ca from './campagnes.js?v=3d820b77';
-import { $, icon, nf, tf } from './ui.js?v=3d820b77';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), nb = v => Math.round(v).toLocaleString('fr-FR'), pc = v => (v > 0 ? '+' : '−') + Math.round(Math.abs(v) * 100) + '\u00a0%', s_ = n => n > 1 ? 's' : '';
+import { S, VITE, best } from './game.js?v=2d6470d1';
+import { RES } from './content.js?v=2d6470d1';
+import { VOI, VOIS } from './monde.js?v=2d6470d1';
+import { VOIX, DIT } from './voix.js?v=2d6470d1';
+import { clamp } from './math.js?v=2d6470d1';
+import { U } from './combat.js?v=2d6470d1';
+import * as Sta from './station.js?v=2d6470d1';
+import * as Lg from './ligne.js?v=2d6470d1';
+import * as V from './voisins.js?v=2d6470d1';
+import * as Ca from './campagnes.js?v=2d6470d1';
+import { $, icon, nf, tf } from './ui.js?v=2d6470d1';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), fr = t => esc(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'), nb = v => Math.round(v).toLocaleString('fr-FR'), pc = v => (v > 0 ? '+' : '−') + Math.round(Math.abs(v) * 100) + '\u00a0%', s_ = n => n > 1 ? 's' : '';
 const IC = r => r === 'vi' ? 'serre' : r === 'ha' ? 'peuple' : r, COUL = r => r === 'vi' ? '#a6dc6a' : r === 'ha' ? '#f0c9a0' : RES[r].c, NB = { fe: 'Fer', si: 'Silice', gl: 'Glace', da: 'Données', vi: 'Vivres', ha: 'Une famille' };
 const ilya = t => { const s = Math.max(0, S.t / 1000 - t); return s < 60 ? "à l'instant" : s < 172800 ? 'il y a ' + tf(s < 3600 ? Math.floor(s / 60) * 60 : Math.floor(s / 3600) * 3600) : `il y a ${Math.floor(s / 86400)} jours`; };
 let J = null, sel = null, tab = 'msg', T = { id: null }, brouillon = '', sur = 0, note = ''; // voisin ouvert, onglet, echange en preparation, message en cours d'ecriture, confirmation demandee
@@ -30,9 +30,9 @@ function liste() {
 // ------------------------------------------------------------------ la page d'un voisin
 const ONG = [['msg', 'Messages'], ['com', 'Commerce'], ['all', 'Alliance']];
 const onglets = id => { const n = { msg: VOI[id] ? neuf(id) : Lg.nonLus(id), com: VOI[id] ? 0 : Lg.offres(id).filter(e => !e.moi && e.s === 'p').length, all: VOI[id] ? (V.peutAllier(id) ? 1 : 0) : (p => p && p.s === 'p' && p.d === Lg.moi() ? 1 : 0)(Lg.pacte(id)) }; return `<nav class="zvt">${ONG.map(([k, t]) => `<button data-a="v-tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${t}${n[k] && tab !== k ? '<i></i>' : ''}</button>`).join('')}</nav>`; };
-const bulle = ([t, m, x]) => `<div class="zbu${m ? ' me' : ''}"><p>${esc(x)}</p><small>${ilya(t)}</small></div>`;
+const bulle = ([t, m, x]) => `<div class="zbu${m ? ' me' : ''}"><p>${fr(x)}</p><small>${ilya(t)}</small></div>`;
 function messages(id) {
-  if (VOI[id]) { V.lu(id); const o = S.vo.o && S.vo.o.de === id ? S.vo.o : null, R = V.repliques(id); return `<div class="zvf">${[...V.fil(id)].reverse().map(bulle).join('')}</div>` + (o ? `<div class="zvo"><p>${esc(V.court(o)[1])}</p><div class="two"><button class="btn alt" data-a="v-non">Refuser</button><button class="btn" data-a="v-oui">Accepter</button></div></div>` : `<div class="zvq">${R.map(k => `<button data-a="v-dit" data-v="${k}">${DIT[k]}</button>`).join('')}</div>`); }
+  if (VOI[id]) { V.lu(id); const o = S.vo.o && S.vo.o.de === id ? S.vo.o : null, R = V.repliques(id); return `<div class="zvf">${[...V.fil(id)].reverse().map(bulle).join('')}</div>` + (o ? `<div class="zvo"><p>${esc(V.court(o)[1])}</p><div class="two"><button class="btn alt" data-a="v-non">Refuser</button><button class="btn" data-a="v-oui">Accepter</button></div></div>` : `<div class="zvq">${R.map(k => `<button data-a="v-dit" data-v="${k}">${fr(DIT[k])}</button>`).join('')}</div>`); }
   if (Lg.R.neuf === 0) return ferme(id); Lg.vus(id); return `<div class="zvf" id="v-fil">${filAmi(id)}</div><div class="zvq zvite">${['Salut !', 'On échange ?', 'Merci !', 'Raid en vue !'].map(t => `<button data-a="v-mot" data-v="${t}">${t}</button>`).join('')}</div><div class="zve"><input id="v-in" data-entree="v-env" class="tin" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Écris à ${esc((ami(id) || {}).j || '')}" value="${esc(brouillon)}"><button class="btn" data-a="v-env">Envoyer</button></div>`;
 }
 const filAmi = id => { const L = Lg.fil(id); return L.length ? [...L].reverse().map(([t, m, x]) => bulle([t - (Lg.now() - S.t) / 1000, m, x])).join('') : '<p class="note">Aucun message pour l\'instant.</p>'; };

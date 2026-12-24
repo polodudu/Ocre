@@ -1,10 +1,10 @@
 // Drone d'exploration : il part du toit de l'hotel de ville. Manche gauche pour avancer, pouce droit pour regarder, deux boutons pour monter et descendre
-import { clamp, damp, lerp, smooth, TAU } from './math.js?v=3d820b77';
-import { icon, dm } from './ui.js?v=3d820b77';
-import { RES } from './content.js?v=3d820b77';
-import { ecran, ecrit, COINS, haut, large, gros, sol } from './cameras.js?v=3d820b77';
-import { viser } from './salle-mairie.js?v=3d820b77';
-import * as T from './toits.js?v=3d820b77';
+import { clamp, damp, lerp, smooth, TAU } from './math.js?v=2d6470d1';
+import { icon, dm } from './ui.js?v=2d6470d1';
+import { RES } from './content.js?v=2d6470d1';
+import { ecran, ecrit, COINS, haut, large, gros, sol } from './cameras.js?v=2d6470d1';
+import { viser } from './salle-mairie.js?v=2d6470d1';
+import * as T from './toits.js?v=2d6470d1';
 const HMIN = 2, HMAX = 120, VMAX = 46, VITE = 62, C = { p: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, fov: 66 }, PR = [], AR = [];
 const D = { manches: true, e: null, p: [0, 0, 0], v: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, tan: 0, yr: 0, up: 0, dn: 0, t: 0, h: 0, ts: 0, te: 0, tp: 0, son: null, tours: 0 };
 // ------------------------------------------------------------------ le bruit des helices : deux notes graves qui montent avec l'effort

@@ -1,10 +1,10 @@
 // Vue aerienne : la base vue du ciel. Un doigt fait glisser, deux doigts zooment et tournent, une touche choisit un batiment. On le deplace, on l'ameliore, on y va
-import { clamp, damp, lerp, smooth, mat } from './math.js?v=3d820b77';
-import { icon, costHtml, tf } from './ui.js?v=3d820b77';
-import { B, START } from './content.js?v=3d820b77';
-import { cost, can, slots, busy, maxLv } from './game.js?v=3d820b77';
-import { ecran, ecrit, haut, large, gros, sol, nomBat } from './cameras.js?v=3d820b77';
-import * as T from './toits.js?v=3d820b77';
+import { clamp, damp, lerp, smooth, mat } from './math.js?v=2d6470d1';
+import { icon, costHtml, tf } from './ui.js?v=2d6470d1';
+import { B, START } from './content.js?v=2d6470d1';
+import { cost, can, slots, busy, maxLv } from './game.js?v=2d6470d1';
+import { ecran, ecrit, haut, large, gros, sol, nomBat } from './cameras.js?v=2d6470d1';
+import * as T from './toits.js?v=2d6470d1';
 const FOV = 42, D0 = 46, D1 = 470, C = { p: [0, 0, 0], yaw: 0, pitch: -1, roll: 0, fov: FOV }, DOIGT = new Map();
 const A = { manches: false, e: null, t: [0, 0], w: [0, 0], y: 0, D: 230, Dt: 230, yaw: 0, yt: 0, v: [0, 0], g: [0, 0], intro: 1, sel: null, pose: null, ts: 0, cv: null };
 let fete = null; // petits drones et poussiere apres un deplacement

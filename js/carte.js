@@ -1,11 +1,11 @@
 // La carte : ce qu'on y voit, avec une icone par batiment, des familles a cocher, et des regroupements quand on prend de la hauteur
-import { S } from './game.js?v=3d820b77';
-import { DEP, POI, RES, B, START } from './content.js?v=3d820b77';
-import { SITES, FAM } from './vie.js?v=3d820b77';
-import * as Pe from './peuple.js?v=3d820b77';
-import { tous } from './greffes.js?v=3d820b77';
-import { clamp } from './math.js?v=3d820b77';
-import { icon } from './ui.js?v=3d820b77';
+import { S } from './game.js?v=2d6470d1';
+import { DEP, POI, RES, B, START } from './content.js?v=2d6470d1';
+import { SITES, FAM } from './vie.js?v=2d6470d1';
+import * as Pe from './peuple.js?v=2d6470d1';
+import { tous } from './greffes.js?v=2d6470d1';
+import { clamp } from './math.js?v=2d6470d1';
+import { icon } from './ui.js?v=2d6470d1';
 // ------------------------------------------------------------------ familles : [cle, nom, couleur]
 export const FAMILLES = [['ba', 'Bâtiments', '#f4e8d8'], ['pr', 'Production', '#ffc24d'], ['te', 'Terraformation', '#8fd95c'], ['de', 'Défense', '#ff7462'], ['gi', 'Gisements', '#7fd4ea'], ['li', 'Lieux', '#ffab76'], ['ha', 'Habitants', '#cdb4ff']];
 const COUL = Object.fromEntries(FAMILLES.map(f => [f[0], f[2]])), FK = { solaire: 'pr', fusion: 'pr', foreuse: 'pr', silice: 'pr', glace: 'pr', chauffe: 'te', atmos: 'te', lanceur: 'te', algues: 'te', serre: 'te', bouclier: 'te', tourelle: 'de', ecran: 'de' };

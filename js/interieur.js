@@ -1,14 +1,14 @@
 // Interieurs : une salle a la fois, sa lumiere calculee a l'avance, dessinee a la place de la planete quand on est dedans
-import { gl, Prog, UNIT, texture, buffer, vao, bind, mips, free } from './gl.js?v=3d820b77';
-import { COMMON, SHADOWS } from './glsl.js?v=3d820b77';
-import { packed, image } from './data.js?v=3d820b77';
-import { Player } from './player.js?v=3d820b77';
-import { mat, clamp, damp, smooth, planes } from './math.js?v=3d820b77';
-import { RAD, ecart, pos } from './plan.js?v=3d820b77';
-import { LABO } from './salle-labo.js?v=3d820b77';
-import { CASERNE } from './salle-caserne.js?v=3d820b77';
-import { MAISONS } from './salle-maisons.js?v=3d820b77';
-import { HOTEL } from './salle-mairie.js?v=3d820b77';
+import { gl, Prog, UNIT, texture, buffer, vao, bind, mips, free } from './gl.js?v=2d6470d1';
+import { COMMON, SHADOWS } from './glsl.js?v=2d6470d1';
+import { packed, image } from './data.js?v=2d6470d1';
+import { Player } from './player.js?v=2d6470d1';
+import { mat, clamp, damp, smooth, planes } from './math.js?v=2d6470d1';
+import { RAD, ecart, pos } from './plan.js?v=2d6470d1';
+import { LABO } from './salle-labo.js?v=2d6470d1';
+import { CASERNE } from './salle-caserne.js?v=2d6470d1';
+import { MAISONS } from './salle-maisons.js?v=2d6470d1';
+import { HOTEL } from './salle-mairie.js?v=2d6470d1';
 Object.assign(UNIT, { tI0: 2, tI1: 3, tLM: 4, tPano: 5, tEcr: 6, tCam: 7, tPj: 14, tJo: 30 }); const PRIS = [4, 5, 6, 12, 14]; // places empruntees aux textures de la planete, rendues a la fin de chaque image
 const LUM = [[0, 0, 0], [1, .74, .46], [.25, .85, 1], [1, .06, .03], [1, .45, .08], [.18, 1, .30], [.30, .52, 1], [1, .25, .04], [1, .95, .88], [.30, .72, 1], [.85, .22, 1], [1, .55, .14], [.72, .88, 1], [1, 1, 1]], FORCE = [0, 6, 4.5, 5, 5, 4, 3.4, 5, 7, 1.3, 6, 5.5, 6, 1.5];
 const VS = COMMON + `layout(location=0) in vec3 aP;layout(location=1) in vec2 aME;layout(location=2) in vec3 aN;layout(location=3) in vec2 aU;layout(location=4) in vec2 aL;uniform vec3 uO,uS;uniform mat4 uM;out vec3 vW,vN;out vec2 vU,vT;flat out float vM,vE;flat out vec2 vC;

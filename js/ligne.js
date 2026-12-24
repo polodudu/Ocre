@@ -1,10 +1,10 @@
 // Jeu en ligne : un systeme partage par un lien, sans compte (Firebase Realtime Database, par REST et EventSource)
-import { S, ev, mod, stage, TURN } from './game.js?v=3d820b77';
-import * as Wr from './guerre.js?v=3d820b77';
-import { espece } from './peuple.js?v=3d820b77';
-import { VOIS, placesVois } from './monde.js?v=3d820b77';
-import { resoudre } from './combat.js?v=3d820b77';
-import * as cfg0 from './config.js?v=3d820b77';
+import { S, ev, mod, stage, TURN } from './game.js?v=2d6470d1';
+import * as Wr from './guerre.js?v=2d6470d1';
+import { espece } from './peuple.js?v=2d6470d1';
+import { VOIS, placesVois } from './monde.js?v=2d6470d1';
+import { resoudre } from './combat.js?v=2d6470d1';
+import * as cfg0 from './config.js?v=2d6470d1';
 export const BASE = () => window.OCRE_BASE || cfg0.BASE, SITE = () => cfg0.SITE || location.origin + location.pathname;
 export const SITEOK = !!cfg0.SITE, AMISOK = !!(cfg0.SITE && cfg0.AMIS);
 const AL = 'abcdefghjkmnpqrstuvwxyz23456789', code = n => { let s = ''; for (const v of crypto.getRandomValues(new Uint8Array(n))) s += AL[v % AL.length]; return s; };

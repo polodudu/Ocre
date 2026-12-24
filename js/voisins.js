@@ -1,18 +1,18 @@
 // Les trois planetes voisines : relation, prix, demandes, visites, alliances. Etat garde dans la partie : S.vo (petit) et S.msg (fils courts).
 // Les marchandises passent toutes par la station. Rien ne se perd et rien ne punit : on peut dire non, laisser passer, ou s'absenter.
-import { S, ev, hooks, VITE, totals, best } from './game.js?v=3d820b77';
-import { VOIS, VOI, placesVois } from './monde.js?v=3d820b77';
-import { VOIX, DIT } from './voix.js?v=3d820b77';
-import { clamp } from './math.js?v=3d820b77';
-import { U } from './combat.js?v=3d820b77';
-import * as Wr from './guerre.js?v=3d820b77';
-import * as Pe from './peuple.js?v=3d820b77';
-import * as Sta from './station.js?v=3d820b77';
-import * as Lg from './ligne.js?v=3d820b77';
-import { nf } from './ui.js?v=3d820b77';
-import { PANNEAUX, sous, pas as pasD, zero as zeroD, recu } from './diplo.js?v=3d820b77';
-import { zero as zeroE, tic as ticE, exemple as exempleE } from './campagnes.js?v=3d820b77';
-import { ECR } from './salle-mairie.js?v=3d820b77';
+import { S, ev, hooks, VITE, totals, best } from './game.js?v=2d6470d1';
+import { VOIS, VOI, placesVois } from './monde.js?v=2d6470d1';
+import { VOIX, DIT } from './voix.js?v=2d6470d1';
+import { clamp } from './math.js?v=2d6470d1';
+import { U } from './combat.js?v=2d6470d1';
+import * as Wr from './guerre.js?v=2d6470d1';
+import * as Pe from './peuple.js?v=2d6470d1';
+import * as Sta from './station.js?v=2d6470d1';
+import * as Lg from './ligne.js?v=2d6470d1';
+import { nf } from './ui.js?v=2d6470d1';
+import { PANNEAUX, sous, pas as pasD, zero as zeroD, recu } from './diplo.js?v=2d6470d1';
+import { zero as zeroE, tic as ticE, exemple as exempleE } from './campagnes.js?v=2d6470d1';
+import { ECR } from './salle-mairie.js?v=2d6470d1';
 export { VOIS, VOI };
 let J = null; const nb = v => Math.round(v).toLocaleString('fr-FR'), hasard = L => L[Math.floor(Math.random() * L.length)];
 // ------------------------------------------------------------------ etat : c premier contact, p par planete, v vaisseaux en route, o demande en cours, q heure de jeu de la prochaine
