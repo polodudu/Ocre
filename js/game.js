@@ -1,9 +1,9 @@
 // Regles : production, chantiers, recherche, terraformation, progression hors ligne
-import { ARMEE, B, BR, NIV, LAB, OUVRE, OB, OB2, OB3, DEP, POI, START, STAGES } from './content.js?v=620d4bff';
-import { U, TROUPES } from './combat.js?v=620d4bff';
-import { clamp } from './math.js?v=620d4bff';
-import { worldMods } from './monde.js?v=620d4bff';
-import { lifeMods, SITE } from './vie.js?v=620d4bff';
+import { ARMEE, B, BR, NIV, LAB, OUVRE, OB, OB2, OB3, DEP, POI, START, STAGES } from './content.js?v=dc34a0a7';
+import { U, TROUPES } from './combat.js?v=dc34a0a7';
+import { clamp } from './math.js?v=dc34a0a7';
+import { worldMods } from './monde.js?v=dc34a0a7';
+import { lifeMods, SITE } from './vie.js?v=dc34a0a7';
 export const PLUS = []; // autres sources de bonus (reliques)
 export const PAS = []; // ce qui avance avec le temps en plus de la production (colonie)
 export const VITE = { on: 0 }; // monde d'essai : tout va vite, rien n'est verrouille
@@ -54,11 +54,14 @@ export const TF = .000058, KP = 10.5; // vitesse de base par seconde ; chaque pa
 export function totals() {
   if (memo) return memo; const o = { ep: 6, eu: 0, cap: 1200, out: { fe: 0, si: 0, gl: 0, da: 0 }, g: { p: 0, t: 0, w: 0, o: 0, v: 0 }, use: { gl: 0 } };
   const mine = Math.pow(1.2, S.q.forage || 0), sun = Math.pow(1.18, S.q.photo || 0), tf = Math.pow(1.15, S.q.atmo || 0) * (has('bouclier') ? 1.25 : 1) * (1 + .06 * found('s')) * mod('tf');
-  for (const b of S.b) { if (b.lv < 1 || b.dmg) continue; const d = B[b.k], w = pw(b.k, b.lv); if (d.e > 0) o.ep += d.e * w * (b.k === 'solaire' ? sun : 1) * mod('e'); else o.eu -= d.e * w; if (b.k === 'hangar') o.cap += 2600 * (Math.pow(1.95, b.lv) - 1) / .95; if (d.use) for (const r in d.use) o.use[r] += d.use[r] * w; }
+  for (const b of S.b) { if (b.lv < 1 || b.dmg) continue; const d = B[b.k], w = pw(b.k, b.lv); if (d.e > 0) o.ep += d.e * w * (b.k === 'solaire' ? sun : 1) * mod('e'); else o.eu -= d.e * w; if (b.k === 'hangar') o.cap += stockHangar(b.lv); if (d.use) for (const r in d.use) o.use[r] += d.use[r] * w; }
   o.e = o.eu ? Math.min(1, o.ep / o.eu) : 1;
   for (const b of S.b) { if (b.lv < 1 || b.dmg) continue; const d = B[b.k], w = pw(b.k, b.lv); if (d.out) for (const r in d.out) o.out[r] += d.out[r] * w * (r === 'da' ? 1 : mine) * mod(r) * (d.on ? (depOf(b) || { q: 1 }).q : 1) * o.e; if (d.g) o.g[d.g] += d.q * w * tf * o.e * TF * (d.g === 'v' ? 1 + .14 * found('c') : 1) * mod(d.g); }
   return (memo = o);
 }
+export const stockHangar = lv => lv > 0 ? 2600 * (Math.pow(1.95, lv) - 1) / .95 : 0;
+// une reserve : quantite, maximum, part remplie, production nette par seconde, secondes avant d'etre pleine ou vide
+export function jauge(r) { const T = totals(), n = T.out[r] - (T.use[r] || 0), v = S.res[r], cap = T.cap, plein = v >= cap - .5; return { v, cap, u: clamp(v / cap), n, plein, dans: n > 1e-9 && !plein ? (cap - v) / n : 0, vide: n < -1e-9 ? v / -n : 0 }; }
 export const rate = k => totals().g[k] * gate[k]() * Math.exp(-KP * S.g[k]);
 function advance(dt) { // dt en secondes, production continue
   for (const f of PAS) f(dt);

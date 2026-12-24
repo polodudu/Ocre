@@ -1,10 +1,10 @@
 // Batiments, epaves, rover, objets : dessin, animation, construction, niveaux de detail
-import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, mips, free } from './gl.js?v=620d4bff';
-import { COMMON, SHADOWS, FRAME } from './glsl.js?v=620d4bff';
-import { M, loadModels, plainVao, VIN } from './models.js?v=620d4bff';
-import { image } from './data.js?v=620d4bff';
-import { upload } from './terrain.js?v=620d4bff';
-import { mat, mul, ident, trs, ballIn, clamp, smooth } from './math.js?v=620d4bff';
+import { gl, Prog, texture, fbo, target, fullscreen, FSV, bind, mips, free } from './gl.js?v=dc34a0a7';
+import { COMMON, SHADOWS, FRAME } from './glsl.js?v=dc34a0a7';
+import { M, loadModels, plainVao, VIN } from './models.js?v=dc34a0a7';
+import { image } from './data.js?v=dc34a0a7';
+import { upload } from './terrain.js?v=dc34a0a7';
+import { mat, mul, ident, trs, ballIn, clamp, smooth } from './math.js?v=dc34a0a7';
 export const FILES = { 'data/batiments.png': 3205529, 'tex/bati_c.jpg': 400199, 'tex/bati_n.jpg': 906037, 'tex/bati_r.jpg': 89505 };
 export const KIT = {}; // nom -> {parts, r, h}
 const LC = [[0, 0, 0], [1, .72, .42], [.25, .85, 1], [1, .05, .03], [1, .42, .06], [.18, 1, .28], [.30, .52, 1], [1, .22, .03]];
@@ -50,10 +50,10 @@ export class Structs {
     this.pg = new Prog('verre', VS, COMMON + SHADOWS + `in vec3 vW,vN,vL;in vec2 vU;flat in float vM,vE;in float vA;layout(location=0) out vec4 oC;uniform vec4 uP,uB;void main(){if(uB.x<1.)discard;vec3 N=normalize(vN),V=normalize(uCam.xyz-vW);if(dot(N,V)<0.)N=-N;float nv=sat(dot(N,V));vec3 R=reflect(-V,N);float F=.05+.95*pow(1.-nv,5.);float du=uWorld2.z*.16;float sh=shadowAll(vW,N);vec3 c=skyRefl(R,.04)*F+spec(N,V,uKeyDir.xyz,.06,vec3(.05))*uKeyCol.rgb*sh+vec3(.30,.20,.13)*du*(uKeyCol.rgb*sat(dot(N,uKeyDir.xyz))*sh+ambient(N));c+=vec3(1.,.75,.42)*.05*uP.x*uMisc.x;float a=(1.-F)*(1.-du)*.90;vec3 f=applyFog(c/max(1.-a,.02),vW)*max(1.-a,.02);oC=vec4(f,a);}`);
   }
   async load(ready) {
-    const [meta, c, n, r] = await Promise.all([loadModels('data/batiments.png'), image('tex/bati_c.jpg'), image('tex/bati_n.jpg'), image('tex/bati_r.jpg')]); await ready;
+    const [meta, c, n, r] = await Promise.all([loadModels('data/batiments.png'), image('tex/bati_c.jpg'), image('tex/bati_n.jpg'), image('tex/bati_r.jpg')]); await ready; for (const u of []) try { meta.push(...await loadModels(u)); } catch (e) { console.warn('pas encore', u); }
     for (const m of meta) { const [nm, lod] = m.n.split('.'), base = nm.split('_')[0], k = KIT[base] || (KIT[base] = { parts: {}, r: 0, h: 0 }); const p = k.parts[nm] || (k.parts[nm] = { n: nm, l: [], x: m }); p.l[+lod] = m; if (!m.tier && +lod === 0) { k.h = Math.max(k.h, m.o[1] + m.s[1]); k.r = Math.max(k.r, Math.hypot(Math.abs(m.o[0]) + m.s[0], Math.abs(m.o[2]) + m.s[2])); } }
     for (const b in KIT) { const k = KIT[b]; k.parts = Object.values(k.parts); for (const p of k.parts) for (let i = 1; i < 3; i++) if (!p.l[i]) p.l[i] = p.l[i - 1]; }
-    for (let i = 0; i < 3; i++) { const q = [1, 0, 4][i]; KIT['filon' + i] = { r: 1.2, h: 1.2, parts: [{ n: 'filon' + i, x: {}, l: [M[`roche${q}_0`], M[`roche${q}_1`], M[`roche${q}_2`]] }] }; }
+        for (let i = 0; i < 3; i++) { const q = [1, 0, 4][i]; KIT['filon' + i] = { r: 1.2, h: 1.2, parts: [{ n: 'filon' + i, x: {}, l: [M[`roche${q}_0`], M[`roche${q}_1`], M[`roche${q}_2`]] }] }; }
     const S = 512, L = 16; this.tc = texture({ target: gl.TEXTURE_2D_ARRAY, w: S, h: S, d: L, ifmt: gl.SRGB8_ALPHA8, mips: true, wrap: gl.REPEAT, aniso: 4 }); this.tn = texture({ target: gl.TEXTURE_2D_ARRAY, w: S, h: S, d: L, ifmt: gl.RGBA8, mips: true, wrap: gl.REPEAT, aniso: 2 });
     const A = upload(c), B = upload(n), C = upload(r); bind('tP0', A); bind('tP1', B); bind('tP2', C);
     const p = new Prog('matieres batiments', FSV, `uniform sampler2D tP0,tP1,tP2;uniform int uK,uI;out vec4 o;void main(){ivec2 p=ivec2(gl_FragCoord.xy)+ivec2(uI%4,uI/4)*512;vec3 r=texture(tP2,(vec2(p)+.5)/2048.).rgb;if(uK==0)o=vec4(pow(texelFetch(tP0,p,0).rgb,vec3(2.2)),r.r);else{vec3 n=texelFetch(tP1,p,0).rgb;o=vec4(n.rg,r.g,n.b);}}`);

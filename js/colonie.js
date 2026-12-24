@@ -1,8 +1,8 @@
 // Panneau de la colonie : le nid tant qu'il dort, puis les habitants, leurs besoins et leur travail
-import { S, has, totals } from './game.js?v=620d4bff';
-import * as Pe from './peuple.js?v=620d4bff';
-import { icon, nf, tf } from './ui.js?v=620d4bff';
-import { clamp } from './math.js?v=620d4bff';
+import { S, has, totals } from './game.js?v=dc34a0a7';
+import * as Pe from './peuple.js?v=dc34a0a7';
+import { icon, nf, tf } from './ui.js?v=dc34a0a7';
+import { clamp } from './math.js?v=dc34a0a7';
 const pc = v => `${v >= 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)} %`, jauge = (n, v, u, c, x = '') => `<div class="mt" style="--k:${c}"><span>${n}</span><b>${v}</b><u><u style="width:${(clamp(u) * 100).toFixed(0)}%"></u></u>${x}</div>`, teinte = u => u > .66 ? '#8ccf5a' : u > .33 ? '#ffb84d' : '#ff6a55';
 export function html(essai) {
   const e = Pe.espece(), P = Pe.PEUPLES[e], tete = (t, s, x) => `<div class="peu">${x ? `<i>${icon('oeuf')}</i>` : `<img src="img/${e}.jpg" alt="">`}<div><h3>${t}</h3><p>${s}</p></div></div>`;

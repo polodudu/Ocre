@@ -1,5 +1,6 @@
 // Tous les sons sont fabriques en direct, aucun fichier audio
-import { clamp, lerp, smooth } from './math.js?v=620d4bff';
+import { son } from './greffes.js?v=dc34a0a7';
+import { clamp, lerp, smooth } from './math.js?v=dc34a0a7';
 export class Sound {
   constructor() { this.on = 1; this.mus = 1; this.c = null; this.v = {}; }
   start() {
@@ -59,7 +60,7 @@ export class Sound {
     else if (k === 'maison_echa') { this.tl = 3 + r * 6; const f = [523, 587, 698, 784, 880][Math.floor(q * 5)]; this.tone(f, 0, 1.9, .016, 'sine', f * 1.01, 1); if (r < .5) this.tone(f * 1.5, .5, 1.6, .009, 'sine', 0, 1); if (r > .7) this.hiss(0, 1.4, 420, .05, 'lowpass', .7, 240); }
   }
   play(k, x) {
-    switch (k) {
+    const f = son(k); if (f) { f(this, x); return; } switch (k) {
       case 'tap': this.tone(620, 0, .07, .09, 'triangle'); break; case 'no': this.tone(190, 0, .16, .10, 'square', 140); break;
       case 'step': { const s = x || 0; if (s === 3) { this.hiss(0, .07, 1900, .30, 'bandpass', 1.1, 700); this.tone(150 + Math.random() * 30, 0, .08, .10, 'sine', 70); this.hiss(.03, .16, 700, .05, 'lowpass', .7, 200); } else if (s === 2) { this.hiss(0, .34, 900, .5, 'bandpass', .8, 420); } else if (s === 1) { this.hiss(0, .15, 1500, .36, 'bandpass', .6, 700); } else { this.hiss(0, .16, 640 + Math.random() * 200, .85, 'lowpass', .6, 200); this.hiss(.02, .11, 2400, .13, 'bandpass', .8); } break; }
       case 'land': this.hiss(0, .30, 380, .5, 'lowpass', .5, 90); this.hiss(0, .22, 1500, .45, 'bandpass', .7, 420); this.tone(70, 0, .18, .25, 'sine', 40); break; case 'scan': this.tone(420, 0, 1.5, .10, 'sine', 1500, 1); this.tone(840, .02, 1.1, .04, 'triangle', 2600, 1); break; case 'ping': this.tone(1250, 0, .5, .10, 'sine', 0, 1); break;

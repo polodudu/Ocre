@@ -1,5 +1,5 @@
 // Image finale : lumiere debordante, rayons du soleil, exposition, rendu film
-import { gl, Prog, texture, fbo, msaa, target, fullscreen, FSV, bind, free, caps } from './gl.js?v=620d4bff';
+import { gl, Prog, texture, fbo, msaa, target, fullscreen, FSV, bind, free, caps } from './gl.js?v=dc34a0a7';
 export class Post {
   constructor() {
     this.down = new Prog('flou-', FSV, `in vec2 vUv;out vec4 o;uniform sampler2D tP0;uniform vec4 uT;void main(){vec2 e=uT.xy;vec3 a=texture(tP0,vUv+e*vec2(-1.,-1.)).rgb+texture(tP0,vUv+e*vec2(1.,-1.)).rgb+texture(tP0,vUv+e*vec2(-1.,1.)).rgb+texture(tP0,vUv+e*vec2(1.,1.)).rgb;a*=.25;if(uT.w>0.){if(!all(lessThan(abs(a),vec3(6e4))))a=vec3(0.);a=min(a*uT.w,vec3(24.));float l=max(a.r,max(a.g,a.b));a*=smoothstep(.75,2.2,l)*.9+.02;}o=vec4(a,1.);}`);
@@ -32,7 +32,7 @@ void main(){vec2 u=vUv;vec2 q=u*2.-1.;float r2=dot(q,q);
     for (let i = 0; i < L.length; i++) { target(L[i].f); bind('tP0', src); this.down.use().v4('uT', .5 / src.w * 1.6, .5 / src.h * 1.6, 0, i ? 0 : o.exposure); fullscreen(); src = L[i].t; }
     let useRays = 0; if (o.sun && o.sun[2] > 0) { target(this.rf); bind('tP0', L[1].t); this.rays.use().v4('uS', o.sun[0], o.sun[1], 1, cw / ch); fullscreen(); useRays = o.rays * o.sun[2]; }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = L.length - 1; i > 0; i--) { target(L[i - 1].f); bind('tP0', L[i].t); this.up.use().v4('uT', 1 / L[i].t.w, 1 / L[i].t.h, .85, 0); fullscreen(); } gl.disable(gl.BLEND);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); bind('tP0', this.hdr); bind('tP1', L[0].t); bind('tP2', this.ray);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, o.dst ? o.dst.f : null); gl.viewport(0, 0, cw, ch); bind('tP0', this.hdr); bind('tP1', L[0].t); bind('tP2', this.ray);
     this.fin.use().v4('uE', o.exposure, o.bloom, useRays, o.sat).v4('uG', 1 / this.w, 1 / this.h, (o.time * 7.13) % 1, o.sharp).v4('uH', o.helmet, 0, o.flash || 0, 0).v3('uFlash', o.flashC || [1, 1, 1]); fullscreen(); gl.enable(gl.DEPTH_TEST);
   }
 }

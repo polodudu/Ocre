@@ -1,7 +1,7 @@
 // Avant la premiere image : chaque programme est tire une fois, dans chaque cible et chaque melange ou il servira.
 // Sinon le telephone le prepare au moment ou il apparait (premiere nuit, premiere pluie, premiere bataille) et l'image se fige un instant.
-import { gl, target } from './gl.js?v=620d4bff';
-import { M, plainVao } from './models.js?v=620d4bff';
+import { gl, target } from './gl.js?v=dc34a0a7';
+import { M, plainVao } from './models.js?v=dc34a0a7';
 let fait = false, unites = false;
 export function chauffe({ sc, st, un, viv, fx, dome, birds, water, sky, shad, post }) {
   if (fait && (unites || !un.ok)) return; const nu = !fait; fait = true; const A = [gl.ONE, gl.SRC_ALPHA], P = [gl.ONE, gl.ONE], v0 = plainVao(M.roche1_1), L = sc.lists, un0 = k => un.K && un.K[k] && un.K[k].va[1];
