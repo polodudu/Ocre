@@ -1,42 +1,42 @@
 // Ocre : demarrage, boucle de jeu, liens entre les modules
-import { gl, initGL, finishAll, bind, programs, texture, fbo } from './gl.js?v=2d6470d1';
-import { chauffe } from './chauffe.js?v=2d6470d1';
-import * as Ter from './terrain.js?v=2d6470d1';
-import { Atmosphere } from './atmo.js?v=2d6470d1';
-import { Sky, POLE } from './sky.js?v=2d6470d1';
-import { Structs, Shadows, KIT, FILES as F_ST } from './structs.js?v=2d6470d1';
-import { Views } from './views.js?v=2d6470d1';
-import { Scatter, FILES as F_SC } from './scatter.js?v=2d6470d1';
-import { Water } from './water.js?v=2d6470d1';
-import { Post } from './post.js?v=2d6470d1';
-import { Env, LAKE, LAT, DEC } from './env.js?v=2d6470d1';
-import { Fx } from './fx.js?v=2d6470d1';
-import { Birds } from './birds.js?v=2d6470d1';
-import { M } from './models.js?v=2d6470d1';
-import { Input, World, Player, newRover } from './player.js?v=2d6470d1';
-import { Sound } from './audio.js?v=2d6470d1';
-import { Save } from './save.js?v=2d6470d1';
-import * as Gm from './game.js?v=2d6470d1';
-import { S, ev } from './game.js?v=2d6470d1';
-import { UI, $, nf, tf, gv, hm, listCost } from './ui.js?v=2d6470d1';
-import { ARMEE, B, BR, G, DEP, POI, RES, LOGS, SEEDS, START, OB, STAGES } from './content.js?v=2d6470d1';
-import { fiche } from './arbre.js?v=2d6470d1';
-import { Vivant } from './vivant.js?v=2d6470d1';
-import * as Pe from './peuple.js?v=2d6470d1';
-import { Interieur, SALLES } from './interieur.js?v=2d6470d1';
-import { tous, ont } from './greffes.js?v=2d6470d1';
-import { epingles } from './carte.js?v=2d6470d1';
-import { progress } from './data.js?v=2d6470d1';
-import { tirage, palette, sol, sunScale, lumiere, teindre, lunes, NAT } from './monde.js?v=2d6470d1';
-import { SITES, SITE, FAM, ouvert, faits } from './vie.js?v=2d6470d1';
-import * as Wr from './guerre.js?v=2d6470d1';
-import * as Lg from './ligne.js?v=2d6470d1';
-import * as Es from './essai.js?v=2d6470d1';
-import * as Ap from './appli.js?v=2d6470d1';
-import { U, TROUPES, resoudre } from './combat.js?v=2d6470d1';
-import { Units, FILES as F_UN } from './units.js?v=2d6470d1';
-import { Front, Garnison, Dome, Vols } from './front.js?v=2d6470d1';
-import { planes, ballIn, clamp, smooth, lerp, damp, norm, cross, mat, ident, mul, TAU, dot } from './math.js?v=2d6470d1';
+import { gl, initGL, finishAll, bind, programs, texture, fbo } from './gl.js?v=dd86f1b9';
+import { chauffe } from './chauffe.js?v=dd86f1b9';
+import * as Ter from './terrain.js?v=dd86f1b9';
+import { Atmosphere } from './atmo.js?v=dd86f1b9';
+import { Sky, POLE } from './sky.js?v=dd86f1b9';
+import { Structs, Shadows, KIT, FILES as F_ST } from './structs.js?v=dd86f1b9';
+import { Views } from './views.js?v=dd86f1b9';
+import { Scatter, FILES as F_SC } from './scatter.js?v=dd86f1b9';
+import { Water } from './water.js?v=dd86f1b9';
+import { Post } from './post.js?v=dd86f1b9';
+import { Env, LAKE, LAT, DEC } from './env.js?v=dd86f1b9';
+import { Fx } from './fx.js?v=dd86f1b9';
+import { Birds } from './birds.js?v=dd86f1b9';
+import { M } from './models.js?v=dd86f1b9';
+import { Input, World, Player, newRover } from './player.js?v=dd86f1b9';
+import { Sound } from './audio.js?v=dd86f1b9';
+import { Save } from './save.js?v=dd86f1b9';
+import * as Gm from './game.js?v=dd86f1b9';
+import { S, ev } from './game.js?v=dd86f1b9';
+import { UI, $, nf, tf, gv, hm, listCost } from './ui.js?v=dd86f1b9';
+import { ARMEE, B, BR, G, DEP, POI, RES, LOGS, SEEDS, START, OB, STAGES } from './content.js?v=dd86f1b9';
+import { fiche } from './arbre.js?v=dd86f1b9';
+import { Vivant } from './vivant.js?v=dd86f1b9';
+import * as Pe from './peuple.js?v=dd86f1b9';
+import { Interieur, SALLES } from './interieur.js?v=dd86f1b9';
+import { tous, ont } from './greffes.js?v=dd86f1b9';
+import { epingles } from './carte.js?v=dd86f1b9';
+import { progress } from './data.js?v=dd86f1b9';
+import { tirage, palette, sol, sunScale, lumiere, teindre, lunes, NAT } from './monde.js?v=dd86f1b9';
+import { SITES, SITE, FAM, ouvert, faits } from './vie.js?v=dd86f1b9';
+import * as Wr from './guerre.js?v=dd86f1b9';
+import * as Lg from './ligne.js?v=dd86f1b9';
+import * as Es from './essai.js?v=dd86f1b9';
+import * as Ap from './appli.js?v=dd86f1b9';
+import { U, TROUPES, resoudre } from './combat.js?v=dd86f1b9';
+import { Units, FILES as F_UN } from './units.js?v=dd86f1b9';
+import { Front, Garnison, Dome, Vols } from './front.js?v=dd86f1b9';
+import { planes, ballIn, clamp, smooth, lerp, damp, norm, cross, mat, ident, mul, TAU, dot } from './math.js?v=dd86f1b9';
 let W = S; // monde affiche : le mien, ou celui d'un avant-poste, d'un ami
 const TEST = !!window.OCRE_TEST, cv = $('c'), env = new Object(), O = window.OCRE = { cam: null, fov: 62, scale: 1, S, KIT };
 let un, dome, viv, gar, vols, front = null, film = null, birds, E, atmo, sky, post, water, sc, st, shad, vw, fx, wld, pl, inp, ui, snd, sav, mode = 'load', paused = false, frame = 0, rover = null, mod = null, time = 0;
@@ -61,6 +61,10 @@ export async function boot() {
   const relief = Ter.load(), nature = sc.load(relief); await Promise.all([relief, nature, st.load(nature)]); un.load(null, 'data/armee.png').then(() => un.load(null, 'data/geants.png')).then(() => { O.geants = true; }).catch(e => console.warn('modeles', e)); O.sc = sc; O.st = st; sky = new Sky(); water = new Water(); post = new Post(); shad = new Shadows(TEST ? 1024 : 2048); if (TEST) O.mods = { sky, water, post, shad, atmo, dome, un, birds, fx, sc, st }; $('load-t').textContent = 'Allumage des moteurs'; await finishAll(p => { $('bar-i').style.width = 90 + p * 10 + '%'; });
   wld = new World(); wld.sc = sc; wld.env = E; pl = O.pl = new Player(wld); inp = O.inp = new Input(cv); ui = O.ui = new UI(handlers); bindButtons(); O.fx = fx; O.wld = wld;
   const inv = await arrivee(saved), old = inv.old; const has = old && old.b && (old.b.length || old.ob || (old.n && old.n.play > 20)); Gm.load(has ? old : null); if (!has && old && old.name) { S.name = old.name; $('nm').value = old.name; if (old.opt) S.opt = { ...S.opt, ...old.opt }; } $('load').hidden = true; if (has) { $('cont').hidden = false; $('cont').textContent = `Retourner sur ${S.name}`; $('cont').onclick = () => { if (mode === 'title') begin(false); }; $('tag').textContent = `${STAGES[Gm.stage()][1]}, habitabilité ${Math.floor(Gm.hab() * 100)} %.`; } else $('start').hidden = false; Ap.brancher(); const app = $('app-go'), adopte = o => { dead = true; sav.adopt(o); location.replace(location.pathname + location.search); location.reload(); }; app.hidden = Ap.APPLI ? has : !(Ap.CLAUDE || Ap.TACT); if (Ap.APPLI) app.innerHTML = 'Reprendre<small>Coller mon lien</small>'; else if (!Ap.CLAUDE) app.firstChild.textContent = 'Installer'; app.onclick = async () => { if (mode !== 'title') return; if (!Ap.APPLI) return Ap.installer(has ? old : null); const q = await Ap.coller(); if (!q) return; try { const o = q.p ? await Ap.recue(q.p, null) : q.m && Lg.BASE() ? await Lg.nuage(q.m.split('.')[2]) : null; if (o) return adopte(o); } catch (e) { console.warn(e.message); } if (q.g) { location.hash = 'g=' + q.g; location.reload(); return; } $('tag').textContent = "Ce lien ne contient pas de partie."; }; if (has && inv.p && !Ap.APPLI && !Ap.CLAUDE && Ap.TACT) Ap.installer(old); $('es-go').hidden = !has && !!Lg.BASE(); $('es-go').onclick = () => { if (mode === 'title' && !essai) { vraie = has ? old : null; entrerEssai(); } };
+  if (/^#essai/.test(location.hash)) { // un lien envoye a quelqu'un : le monde tout debloque d'abord, sa propre partie ensuite
+    const c = $('cont'), e = $('es-go'); $('start').hidden = true; c.hidden = false; c.textContent = "Entrer dans le monde d'essai"; c.onclick = e.onclick; $('tag').textContent = 'Tout est débloqué et rien ne compte : tu peux tout casser.';
+    e.hidden = false; e.innerHTML = has ? 'Ma partie<small></small>' : 'Ma planète<small>Commencer une partie</small>'; if (has) e.lastChild.textContent = `Retourner sur ${S.name}`; e.onclick = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { /* rien */ } location.reload(); };
+  }
   const land = () => { if (mode !== 'title') return; $('go').disabled = true; S.name = $('nm').value.trim().slice(0, 14) || 'Ocre'; $('nm').blur(); S.born = S.t = Date.now(); const pn = $('pn').value.trim(); if (inv.g && (!pn || !$('nm').value.trim())) { $('go').disabled = false; $(pn ? 'nm' : 'pn').focus(); return; } if (inv.g) { S.pl = tirage(S.born % 2147483000, false, inv.pris); neuf = true; suite = () => entrer(inv.g, pn); } begin(true); }; $('go').addEventListener('click', land); $('nm').addEventListener('blur', () => setTimeout(() => scrollTo(0, 0), 60)); $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') land(); }); mode = mode === 'load' ? 'title' : mode; O.ready = true; O.loadMs = performance.now() - t0; let sv = 0; try { sv = +sessionStorage.getItem('ocre-suite'); sessionStorage.removeItem('ocre-suite'); } catch (e) { /* rien */ } if (has && sv && Date.now() - sv < 60000) begin(false);
 }
 let neuf = false, suite = null; // invitation en attente de l'atterrissage
@@ -435,7 +439,7 @@ const vm = mat(), R0 = mat(); function viewmodel() { // l'outil laser tenu en ma
   const sert = laserOn || (focus && (focus.hold || focus.foe)) || (front && !front.wait) ? 1 : 0; vmR = damp(vmR, sert, sert ? 8 : 5, 1 / 60); if (pl.drive || cine || placing || camX || photo || film || vmR < .02) return; const p = st.pr, r = E.right, u = E.up, f = E.fwd, port = innerHeight > innerWidth; const a = pl.spd / 8, bx = Math.sin(pl.bob) * .012 * a, by = Math.abs(Math.cos(pl.bob)) * .011 * a - pl.land * .25, act = laserOn ? 1 : 0; vmA = damp(vmA, act, 9, 1 / 60); const X = lerp(port ? .172 : .235, port ? .13 : .20, vmA) + bx, Y = lerp(port ? -.262 : -.240, port ? -.225 : -.210, vmA) - by + (pl.ground ? 0 : .012) - .34 * (1 - vmR) * (1 - vmR), Z = lerp(.42, .46, vmA); const jx = laserOn ? (Math.random() - .5) * .0016 : 0; const o = [0, 1, 2].map(i => E.pos[i] + r[i] * (X + jx) + u[i] * Y + f[i] * Z); const yw = port ? .10 : .07, c = Math.cos(yw), s = Math.sin(yw), F = f.map((v, i) => v * c - r[i] * s + u[i] * .05), l = Math.hypot(...F), Fn = F.map(v => v / l), Rn = norm(cross(Fn, u)), Un = cross(Rn, Fn); const m = vm; m[0] = Rn[0]; m[1] = Rn[1]; m[2] = Rn[2]; m[4] = Un[0]; m[5] = Un[1]; m[6] = Un[2]; m[8] = -Fn[0]; m[9] = -Fn[1]; m[10] = -Fn[2]; m[12] = o[0]; m[13] = o[1]; m[14] = o[2]; m[3] = m[7] = m[11] = 0; m[15] = 1; m[8] *= -1; m[9] *= -1; m[10] *= -1; m[0] *= -1; m[1] *= -1; m[2] *= -1;
   gl.depthRange(0, .02); st.begin(p, E.tint); const q = KIT.outil.parts[0].l[0]; p.v4('uB', 1, 0, 0, 0).v4('uP', lerp(1, .22, E.night), 0, 0, .3).v2('uYr', 0, 1).m4('uM', m).v3('uS', q.s).v3('uO', q.o).f('uUK', 1 / q.k * 5); import_plain(q); gl.depthRange(0, 1);
 } let vmA = 0, vmR = 0;
-import { plainVao } from './models.js?v=2d6470d1'; function import_plain(q) { gl.bindVertexArray(plainVao(q)); gl.drawElements(gl.TRIANGLES, q.ni, gl.UNSIGNED_SHORT, 0); }
+import { plainVao } from './models.js?v=dd86f1b9'; function import_plain(q) { gl.bindVertexArray(plainVao(q)); gl.drawElements(gl.TRIANGLES, q.ni, gl.UNSIGNED_SHORT, 0); }
 function meshAt(k, m, l = 0) { const p = st.pr; for (const a of KIT[k].parts) { const q = a.l[l]; p.m4('uM', m).v3('uS', q.s).v3('uO', q.o).f('uUK', 1 / q.k); import_plain(q); } }
 const tm = mat(), tw = mat(), tx = mat(); function extras(pls) { const p = st.pr; if (drones.length) { st.begin(p, E.tint); p.v4('uB', 1, 0, 0, 0).v4('uP', 1, 0, 0, .3).v2('uYr', 0, 1); for (const [w, a] of drones) { const c = Math.cos(a), s = Math.sin(a), k = 1.5; tm.set([c * k, 0, -s * k, 0, 0, k, 0, 0, s * k, 0, c * k, 0, w[0], w[1], w[2], 1]); meshAt('drone', tm, 0); } }
   if (rover && W === S) { const r = rover, d = Math.hypot(r.x - E.pos[0], r.z - E.pos[2]); if (d < 700) { const W = KIT.rover.parts.find(x => x.n === 'rover_W').l[d < 40 ? 0 : 1]; st.begin(p, E.tint); p.v4('uB', 1, 0, 0, 0).v4('uP', 1, 0, 0, .7).v2('uYr', 0, 1); wheels((m) => { p.m4('uM', m).v3('uS', W.s).v3('uO', W.o).f('uUK', 1 / W.k); import_plain(W); }); } if (pl.drive && !pl.vue) { const o = [0, 2.42, 3.49], w = [0, 1, 2].map(i => [r.x, r.y, r.z][i] + r.R[i] * o[0] + r.n[i] * o[1] + r.F[i] * o[2]); tm.set([-r.R[0], -r.R[1], -r.R[2], 0, ...r.n, 0, ...r.F, 0, ...w, 1]); gl.depthRange(0, .05); st.begin(p, E.tint); p.v4('uB', 1, 0, 0, 0).v4('uP', 1, 0, 0, .7).v2('uYr', 0, 1); meshAt('cockpit', tm); gl.depthRange(0, 1); } } if (W === S && ont('pieces').length) tous('pieces', pieceKit, J, false); }

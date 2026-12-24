@@ -1,8 +1,8 @@
 // Cameras de surveillance : une par batiment important, placee toute seule, plus la base entiere, le village et le rover. En plein ecran, ou en petit sur le mur de l'hotel de ville
-import { B } from './content.js?v=2d6470d1';
-import { clamp, damp, smooth, TAU } from './math.js?v=2d6470d1';
-import { icon, hm } from './ui.js?v=2d6470d1';
-import { ECR } from './salle-mairie.js?v=2d6470d1';
+import { B } from './content.js?v=dd86f1b9';
+import { clamp, damp, smooth, TAU } from './math.js?v=dd86f1b9';
+import { icon, hm } from './ui.js?v=dd86f1b9';
+import { ECR } from './salle-mairie.js?v=dd86f1b9';
 // ------------------------------------------------------------------ outils communs a la vue aerienne, au drone et aux cameras
 export function ecran(cls, html, f) { // un affichage a soi, par dessus le monde. Les boutons portent data-z
   const e = document.createElement('div'); e.className = 'vx ' + cls; e.innerHTML = html; e.addEventListener('click', ev => { const b = ev.target.closest('[data-z]'); if (!b || b.disabled) return; ev.stopPropagation(); f(b.dataset.z, b); }); document.getElementById('hud').after(e); return e;

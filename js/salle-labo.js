@@ -1,10 +1,10 @@
 // Grand laboratoire souterrain : plan, vitrines, hologramme de la planete, grand ecran
-import { gl, Prog, vao, buffer } from './gl.js?v=2d6470d1';
-import { COMMON } from './glsl.js?v=2d6470d1';
-import { mat, clamp, smooth, TAU } from './math.js?v=2d6470d1';
-import { SITE, ouvert } from './vie.js?v=2d6470d1';
-import { peintLabo, sigLabo } from './ecrans.js?v=2d6470d1';
-import { RAD, ecart, pos, sect, rond, boite } from './plan.js?v=2d6470d1';
+import { gl, Prog, vao, buffer } from './gl.js?v=dd86f1b9';
+import { COMMON } from './glsl.js?v=dd86f1b9';
+import { mat, clamp, smooth, TAU } from './math.js?v=dd86f1b9';
+import { SITE, ouvert } from './vie.js?v=dd86f1b9';
+import { peintLabo, sigLabo } from './ecrans.js?v=dd86f1b9';
+import { RAD, ecart, pos, sect, rond, boite } from './plan.js?v=dd86f1b9';
 const HOLO = COMMON + `in vec3 vL,vP;layout(location=0) out vec4 oC;uniform vec4 uPl,uPt;uniform float uK;
 float f3(vec3 p){vec3 w=pow(abs(normalize(p)),vec3(4.));w/=w.x+w.y+w.z;return texture(tNoise,p.zy*.23+.1).r*w.x+texture(tNoise,p.xz*.23+.4).r*w.y+texture(tNoise,p.xy*.23+.7).r*w.z;}
 void main(){vec3 N=normalize(vL),V=normalize(uCam.xyz-vP);float nv=abs(dot(N,V));float a=uCam.w*.11,c=cos(a),s=sin(a);vec3 q=vec3(c*N.x+s*N.z,N.y,-s*N.x+c*N.z);float h=f3(q*1.3)*.62+f3(q*3.1)*.26+f3(q*8.)*.12,mer=mix(.18,.56,uPl.x),e=fwidth(h)*1.5+.004;

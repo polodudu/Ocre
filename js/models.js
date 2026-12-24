@@ -1,6 +1,6 @@
 // Modeles empaquetes -> tampons graphiques
-import { gl, buffer, vao } from './gl.js?v=2d6470d1';
-import { packed } from './data.js?v=2d6470d1';
+import { gl, buffer, vao } from './gl.js?v=dd86f1b9';
+import { packed } from './data.js?v=dd86f1b9';
 export const M = {};
 export async function loadModels(url) {
   const b = await packed(url), dv = new DataView(b.buffer, b.byteOffset, b.byteLength), n = dv.getUint32(0, true), meta = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), base = 4 + n;

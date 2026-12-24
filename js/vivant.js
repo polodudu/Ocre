@@ -1,10 +1,10 @@
 // Les habitants en 3D : des squelettes qui posent vraiment leurs pattes sur le terrain, un village qui grandit, et chacun ses occupations
-import { gl, Prog, texture, bind, buffer, vao } from './gl.js?v=2d6470d1';
-import { COMMON, FRAME, SHADOWS } from './glsl.js?v=2d6470d1';
-import { packed, image } from './data.js?v=2d6470d1';
-import { clamp, damp, lerp, smooth, TAU, ballIn, rng } from './math.js?v=2d6470d1';
-import { B, DEP, POI } from './content.js?v=2d6470d1';
-import { espece, NID } from './peuple.js?v=2d6470d1';
+import { gl, Prog, texture, bind, buffer, vao } from './gl.js?v=dd86f1b9';
+import { COMMON, FRAME, SHADOWS } from './glsl.js?v=dd86f1b9';
+import { packed, image } from './data.js?v=dd86f1b9';
+import { clamp, damp, lerp, smooth, TAU, ballIn, rng } from './math.js?v=dd86f1b9';
+import { B, DEP, POI } from './content.js?v=dd86f1b9';
+import { espece, NID } from './peuple.js?v=dd86f1b9';
 const MAX = 48, MAISONS = 34, ETAT = ['A', 'M', 'C', 'ob', 'J', 'V', 'nid', 'co', 'n'];
 // allure, longueur et hauteur de pas, bras, matiere (chair, lueur) de chaque peuple
 const SP = {

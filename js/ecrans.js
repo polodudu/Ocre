@@ -1,8 +1,8 @@
 // Le grand ecran du laboratoire et les bandeaux des vitrines : la recherche en cours et l'etat de la planete, pour de vrai
-import { S, niv, hab } from './game.js?v=2d6470d1';
-import { BR, G, STAGES } from './content.js?v=2d6470d1';
-import { FAM, faits, SITES } from './vie.js?v=2d6470d1';
-import { clamp } from './math.js?v=2d6470d1';
+import { S, niv, hab } from './game.js?v=dd86f1b9';
+import { BR, G, STAGES } from './content.js?v=dd86f1b9';
+import { FAM, faits, SITES } from './vie.js?v=dd86f1b9';
+import { clamp } from './math.js?v=dd86f1b9';
 const F = '-apple-system,"SF Pro Display",Inter,system-ui,sans-serif', BLEU = '#8fd4ee', GRIS = '#b4d3e0', VIDE = 'rgba(130,200,230,.17)', DOM = Object.keys(BR);
 const duree = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s / 60) % 60).padStart(2, '0')}` : s >= 60 ? `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, '0')}` : `${Math.max(0, Math.ceil(s))} s`;
 const TOTAL = Object.fromEntries(Object.keys(FAM).map(f => [f, SITES.filter(s => s.f === f).length]));

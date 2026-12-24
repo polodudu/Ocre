@@ -1,8 +1,8 @@
 // Les reserves : ce qu'on a, ce qu'on peut garder, quand ce sera plein. Menu, fiche du hangar, panneau flottant et barres de lumiere sur sa facade
-import { S, jauge, stockHangar, best, totals } from './game.js?v=2d6470d1';
-import { RES } from './content.js?v=2d6470d1';
-import { icon, nf, tf } from './ui.js?v=2d6470d1';
-import * as Pe from './peuple.js?v=2d6470d1';
+import { S, jauge, stockHangar, best, totals } from './game.js?v=dd86f1b9';
+import { RES } from './content.js?v=dd86f1b9';
+import { icon, nf, tf } from './ui.js?v=dd86f1b9';
+import * as Pe from './peuple.js?v=dd86f1b9';
 const G3 = ['fe', 'si', 'gl'], VI = '#a6dc6a', nom = r => r === 'vi' ? 'Vivres' : RES[r].n, coul = r => r === 'vi' ? VI : RES[r].c;
 const jau = r => { if (r !== 'vi') return jauge(r); const v = Pe.rations(), cap = Pe.viMax(), n = Pe.viNet(), plein = v >= cap - .5; return { v, cap, u: Math.min(1, v / cap), n, plein: plein && n >= 0, dans: n > .01 && !plein ? (cap - v) / n * Pe.JOUR : 0, vide: n < -.01 ? v / -n * Pe.JOUR : 0 }; };
 export const manger = () => S.co || Pe.vivres() > 0 ? [...G3, 'vi'] : G3; // les vivres n'apparaissent que quand il y en a

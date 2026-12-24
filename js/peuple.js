@@ -1,8 +1,8 @@
 // La colonie : un peuple endormi qu'on reveille, qu'on loge, qu'on nourrit, et qui travaille avec nous
-import { S, VITE, ev, PLUS, PAS, best, has, dirty, totals, manque } from './game.js?v=2d6470d1';
-import { popMax, total } from './guerre.js?v=2d6470d1';
-import { FORET } from './scatter.js?v=2d6470d1';
-import { clamp } from './math.js?v=2d6470d1';
+import { S, VITE, ev, PLUS, PAS, best, has, dirty, totals, manque } from './game.js?v=dd86f1b9';
+import { popMax, total } from './guerre.js?v=dd86f1b9';
+import { FORET } from './scatter.js?v=dd86f1b9';
+import { clamp } from './math.js?v=dd86f1b9';
 export const PEUPLES = {
   echa: { n: 'Échas', u: 'Écha', d: 'Trois longues pattes et deux mains fines. Ils voient loin et parlent en sifflant.', c: '#4fe0cf' },
   naut: { n: 'Nauts', u: 'Naut', d: 'Six tentacules pour marcher, deux pour travailler. Leur peau brille quand ils sont contents.', c: '#58c8d8' },

@@ -1,11 +1,11 @@
 // La station d'atterrissage : le sol s'ouvre, un plateau monte et descend, les vaisseaux civils apportent et emportent des marchandises.
 // Une seule manoeuvre a la fois ; les vaisseaux attendent sous terre, rien ne se perd quand le joueur n'est pas la.
-import { S, ev, hooks, VITE, totals, dirty } from './game.js?v=2d6470d1';
-import { RES } from './content.js?v=2d6470d1';
-import { trs, mat, clamp, lerp, smooth, TAU } from './math.js?v=2d6470d1';
-import * as Stock from './stock.js?v=2d6470d1';
-import * as Pe from './peuple.js?v=2d6470d1';
-import { icon, nf, tf } from './ui.js?v=2d6470d1';
+import { S, ev, hooks, VITE, totals, dirty } from './game.js?v=dd86f1b9';
+import { RES } from './content.js?v=dd86f1b9';
+import { trs, mat, clamp, lerp, smooth, TAU } from './math.js?v=dd86f1b9';
+import * as Stock from './stock.js?v=dd86f1b9';
+import * as Pe from './peuple.js?v=dd86f1b9';
+import { icon, nf, tf } from './ui.js?v=dd86f1b9';
 // ------------------------------------------------------------------ etat garde dans la partie : S.sta
 const INIT = () => ({ v: [], r: [], o: null, q: 0, n: 0 }); // v : vaisseaux, r : retours promis, o : demande en cours, q : heure de jeu de la prochaine, n : compteur
 const sta = () => S.sta && S.sta.v ? S.sta : (S.sta = Object.assign(INIT(), S.sta || {}));

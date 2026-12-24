@@ -1,8 +1,8 @@
 // Bataille en 3D : fait avancer le calcul, place troupes et vaisseaux, tirs, chutes, explosions. Et la garnison en temps de paix.
-import { gl, Prog, vao, buffer } from './gl.js?v=2d6470d1';
-import { COMMON } from './glsl.js?v=2d6470d1';
-import { Bataille, DT, U } from './combat.js?v=2d6470d1';
-import { clamp, lerp, smooth, TAU } from './math.js?v=2d6470d1';
+import { gl, Prog, vao, buffer } from './gl.js?v=dd86f1b9';
+import { COMMON } from './glsl.js?v=dd86f1b9';
+import { Bataille, DT, U } from './combat.js?v=dd86f1b9';
+import { clamp, lerp, smooth, TAU } from './math.js?v=dd86f1b9';
 const FORM = [[0, 0], [1, -.9], [-1, -.75], [.15, -1.9]], ESP = { commando: 1.5, traqueur: 2.4, colosse: 5.5, barge: 27, chasseur: 13, bombardier: 40, cargo: 150, recup: 180, croiseur: 230, spectre: 170, cuirasse: 560, arche: 1200 }, MX = { commando: 4, traqueur: 4, colosse: 2, barge: 2, chasseur: 3, bombardier: 3, cargo: 2, recup: 1, croiseur: 2, spectre: 1, cuirasse: 2, arche: 1, titan: 1, leviathan: 1 }, PAS = { commando: 2.35, traqueur: 1.9, colosse: 1.05 };
 // densite choisie dans les reglages : unites montrees par groupe, tirs visibles en meme temps, part des fumees, recul des vaisseaux en surnombre
 // et nombre de groupes presents a la fois dans le ciel pour chaque camp : les autres attendent, et surgissent en renfort quand une place se libere

@@ -1,13 +1,13 @@
 // Campagnes d'espionnage : des sondes restent autour d'une planete et envoient des rapports, meme jeu ferme. Etat garde : S.ca
-import { S, ev, hooks, VITE, best, has } from './game.js?v=2d6470d1';
-import { VOIS } from './monde.js?v=2d6470d1';
-import { U } from './combat.js?v=2d6470d1';
-import { VOIX } from './voix.js?v=2d6470d1';
-import { clamp } from './math.js?v=2d6470d1';
-import * as Wr from './guerre.js?v=2d6470d1';
-import * as Lg from './ligne.js?v=2d6470d1';
-import * as Voi from './voisins.js?v=2d6470d1';
-import { tf } from './ui.js?v=2d6470d1';
+import { S, ev, hooks, VITE, best, has } from './game.js?v=dd86f1b9';
+import { VOIS } from './monde.js?v=dd86f1b9';
+import { U } from './combat.js?v=dd86f1b9';
+import { VOIX } from './voix.js?v=dd86f1b9';
+import { clamp } from './math.js?v=dd86f1b9';
+import * as Wr from './guerre.js?v=dd86f1b9';
+import * as Lg from './ligne.js?v=dd86f1b9';
+import * as Voi from './voisins.js?v=dd86f1b9';
+import { tf } from './ui.js?v=dd86f1b9';
 export const DUREES = [1, 3, 8], NOMBRE = { 1: 6, 3: 9, 8: 12 }; const HEURE = () => VITE.on ? 12e3 : 3600e3;
 const liste = () => S.ca || (S.ca = []), actives = () => (S.ca || []).filter(c => !c.st);
 // ------------------------------------------------------------------ cibles et risque

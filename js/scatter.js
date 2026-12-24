@@ -1,11 +1,11 @@
 // Rochers, cailloux, arbres, herbe : tout ce qui est repandu sur le terrain
-import { gl, Prog, texture, fbo, target, bind, buffer, vao, mips, free } from './gl.js?v=2d6470d1';
-import { COMMON, SHADOWS, SOLEIL, TRAME, HEIGHT, FRAME } from './glsl.js?v=2d6470d1';
-import { packed, image } from './data.js?v=2d6470d1';
-import { M, loadModels, instVao, plainVao, VIN } from './models.js?v=2d6470d1';
-import * as Ter from './terrain.js?v=2d6470d1';
-import { ballIn, boxIn, clamp, smooth, TAU } from './math.js?v=2d6470d1';
-import { POI } from './content.js?v=2d6470d1';
+import { gl, Prog, texture, fbo, target, bind, buffer, vao, mips, free } from './gl.js?v=dd86f1b9';
+import { COMMON, SHADOWS, SOLEIL, TRAME, HEIGHT, FRAME } from './glsl.js?v=dd86f1b9';
+import { packed, image } from './data.js?v=dd86f1b9';
+import { M, loadModels, instVao, plainVao, VIN } from './models.js?v=dd86f1b9';
+import * as Ter from './terrain.js?v=dd86f1b9';
+import { ballIn, boxIn, clamp, smooth, TAU } from './math.js?v=dd86f1b9';
+import { POI } from './content.js?v=dd86f1b9';
 export const FILES = { 'data/dispersion.png': 152270, 'data/nature.png': 847213, 'tex/feuilles_c.jpg': 138685, 'tex/feuilles_a.jpg': 125024, 'tex/ecorce.jpg': 87387 };
 export const FORET = { x: -70, z: -175, r: 215, cx: -52, cz: -196 }; // une seule foret, et sa clairiere
 const BU = { sp: 6.4, n: 58, f0: 32, f1: 42 }; // buissons : pas de la grille, largeur, fondu entre les deux modeles

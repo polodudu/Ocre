@@ -1,9 +1,9 @@
 // Arbre de recherche en plein ecran : neuf domaines, dix niveaux, et tout ce que chaque niveau debloque, visible d'un seul coup d'oeil
-import { S, VITE, niv, bcost, qdur, lab, manque, can, best, has, hab } from './game.js?v=2d6470d1';
-import { B, BR, NIV, OUVRE, DIVERS, G } from './content.js?v=2d6470d1';
-import { U, TROUPES } from './combat.js?v=2d6470d1';
-import { $, icon, nf, tf, costHtml } from './ui.js?v=2d6470d1';
-import { clamp } from './math.js?v=2d6470d1';
+import { S, VITE, niv, bcost, qdur, lab, manque, can, best, has, hab } from './game.js?v=dd86f1b9';
+import { B, BR, NIV, OUVRE, DIVERS, G } from './content.js?v=dd86f1b9';
+import { U, TROUPES } from './combat.js?v=dd86f1b9';
+import { $, icon, nf, tf, costHtml } from './ui.js?v=dd86f1b9';
+import { clamp } from './math.js?v=dd86f1b9';
 export const fiche = k => B[k] ? { n: B[k].n, d: B[k].d, im: k } : U[k] ? { n: U[k].n, d: U[k].d, im: k } : DIVERS[k];
 const P = Math.pow, pc = v => `+${Math.round((v - 1) * 100)} %`;
 // ce que change un domaine : [nom, valeur au niveau l]

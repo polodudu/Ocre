@@ -1,8 +1,8 @@
 // Interieur des maisons : une par peuple, a taille reelle, avec la famille dedans
-import { gl, Prog } from './gl.js?v=2d6470d1';
-import { COMMON, SHADOWS } from './glsl.js?v=2d6470d1';
-import { smooth } from './math.js?v=2d6470d1';
-import { cercle } from './plan.js?v=2d6470d1';
+import { gl, Prog } from './gl.js?v=dd86f1b9';
+import { COMMON, SHADOWS } from './glsl.js?v=dd86f1b9';
+import { smooth } from './math.js?v=dd86f1b9';
+import { cercle } from './plan.js?v=dd86f1b9';
 // ------------------------------------------------------------------ matieres vivantes : pierre, mousse, peau, bois, fibre. la lumiere vient de la planche cuite, le grain des matieres de la planete deja en memoire
 const VS = COMMON + `layout(location=0) in vec3 aP;layout(location=1) in vec2 aME;layout(location=2) in vec3 aN;layout(location=3) in vec2 aU;layout(location=4) in vec2 aL;uniform vec3 uO,uS;uniform mat4 uM;out vec3 vW,vN;out vec2 vU,vT;flat out float vM,vE;flat out vec2 vC;
 void main(){vC=aU;vec4 w=uM*vec4(aP*uS+uO,1.);vW=w.xyz;vN=mat3(uM)*aN;vU=aU/512.;vT=aL;vM=aME.x;vE=aME.y;gl_Position=uVP*w;}`;

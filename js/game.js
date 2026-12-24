@@ -1,9 +1,9 @@
 // Regles : production, chantiers, recherche, terraformation, progression hors ligne
-import { ARMEE, B, BR, NIV, LAB, OUVRE, OB, OB2, OB3, DEP, POI, START, STAGES } from './content.js?v=2d6470d1';
-import { U, TROUPES } from './combat.js?v=2d6470d1';
-import { clamp } from './math.js?v=2d6470d1';
-import { worldMods } from './monde.js?v=2d6470d1';
-import { lifeMods, SITE } from './vie.js?v=2d6470d1';
+import { ARMEE, B, BR, NIV, LAB, OUVRE, OB, OB2, OB3, DEP, POI, START, STAGES } from './content.js?v=dd86f1b9';
+import { U, TROUPES } from './combat.js?v=dd86f1b9';
+import { clamp } from './math.js?v=dd86f1b9';
+import { worldMods } from './monde.js?v=dd86f1b9';
+import { lifeMods, SITE } from './vie.js?v=dd86f1b9';
 export const PLUS = []; // autres sources de bonus (reliques)
 export const PAS = []; // ce qui avance avec le temps en plus de la production (colonie)
 export const VITE = { on: 0 }; // monde d'essai : tout va vite, rien n'est verrouille

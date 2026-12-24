@@ -1,9 +1,9 @@
 // Greffes : les modules ajoutes au jeu. main.js appelle leurs fonctions quand elles existent ; J est toujours le meme objet.
 // Rien de ce qui vient de ui.js ou main.js ne doit servir au premier niveau de ces fichiers (ils se chargent en cercle).
-import { STATION } from './station.js?v=2d6470d1';
-import { PORTEURS } from './porteurs.js?v=2d6470d1';
-import { MAIRIE } from './mairie.js?v=2d6470d1';
-import { VOISINS } from './voisins.js?v=2d6470d1';
+import { STATION } from './station.js?v=dd86f1b9';
+import { PORTEURS } from './porteurs.js?v=dd86f1b9';
+import { MAIRIE } from './mairie.js?v=dd86f1b9';
+import { VOISINS } from './voisins.js?v=dd86f1b9';
 let L = null, F = {}, P = null, B = null; const rate = new Map();
 export const greffes = () => L || (L = [STATION, PORTEURS, MAIRIE, VOISINS].filter(Boolean));
 export const ont = f => F[f] || (F[f] = greffes().filter(g => typeof g[f] === 'function')); // ceux qui savent faire f

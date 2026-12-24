@@ -1,8 +1,8 @@
 // Etat visuel du monde : heure, meteo, et traduction de la terraformation en ciel, eau, vie
-import { gl, UBO } from './gl.js?v=2d6470d1';
-import { FRAME_FIELDS } from './glsl.js?v=2d6470d1';
-import { SANS, teindre } from './monde.js?v=2d6470d1';
-import { clamp, lerp, smooth, norm, mix3, mat, persp, viewFrom, mul, invert, cross, TAU } from './math.js?v=2d6470d1';
+import { gl, UBO } from './gl.js?v=dd86f1b9';
+import { FRAME_FIELDS } from './glsl.js?v=dd86f1b9';
+import { SANS, teindre } from './monde.js?v=dd86f1b9';
+import { clamp, lerp, smooth, norm, mix3, mat, persp, viewFrom, mul, invert, cross, TAU } from './math.js?v=dd86f1b9';
 export const DAY = 1440; // secondes reelles par jour de la planete
 export const LAT = 27 * Math.PI / 180, DEC = -12 * Math.PI / 180;
 const H0 = Math.acos(-Math.tan(LAT) * Math.tan(DEC)) / TAU * 24; export const RISE = 12 - H0, SETS = 12 + H0; // lever et coucher du soleil

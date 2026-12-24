@@ -1,23 +1,23 @@
 // Interface : affichage tete haute, panneaux, carte, fiches
-import { panneau } from './greffes.js?v=2d6470d1';
-import * as Carte from './carte.js?v=2d6470d1';
-import * as Stock from './stock.js?v=2d6470d1';
-import * as Sta from './station.js?v=2d6470d1';
-import { S, cost, can, dur, totals, rate, hab, stage, slots, busy, best, objective, objective2, objective3, mod, adur, maxLv, locked, gate, why, pw, depOf, found, KP, stockHangar } from './game.js?v=2d6470d1';
-import { ARMEE, B, BR, OUVRE, G, RES, STAGES, DEP, POI, LOGS, SEEDS } from './content.js?v=2d6470d1';
-import { clamp, TAU } from './math.js?v=2d6470d1';
-import { RISE, SETS } from './env.js?v=2d6470d1';
-import { FAM, SITES, SITE, ouvert, faits } from './vie.js?v=2d6470d1';
-import { SOLS, TRAITS, ORB, lignes, lunes, NAT, NM, pct } from './monde.js?v=2d6470d1';
-import * as Ex from './exped.js?v=2d6470d1';
-import * as Lg from './ligne.js?v=2d6470d1';
-import * as Es from './essai.js?v=2d6470d1';
-import * as Wr from './guerre.js?v=2d6470d1';
-import { U, TROUPES, NAVIRES, tourStat, ecranHp, resoudre } from './combat.js?v=2d6470d1';
-import { Arbre } from './arbre.js?v=2d6470d1';
-import { Menu } from './menu.js?v=2d6470d1';
-import * as Col from './colonie.js?v=2d6470d1';
-import { PEUPLES, espece } from './peuple.js?v=2d6470d1';
+import { panneau } from './greffes.js?v=dd86f1b9';
+import * as Carte from './carte.js?v=dd86f1b9';
+import * as Stock from './stock.js?v=dd86f1b9';
+import * as Sta from './station.js?v=dd86f1b9';
+import { S, cost, can, dur, totals, rate, hab, stage, slots, busy, best, objective, objective2, objective3, mod, adur, maxLv, locked, gate, why, pw, depOf, found, KP, stockHangar } from './game.js?v=dd86f1b9';
+import { ARMEE, B, BR, OUVRE, G, RES, STAGES, DEP, POI, LOGS, SEEDS } from './content.js?v=dd86f1b9';
+import { clamp, TAU } from './math.js?v=dd86f1b9';
+import { RISE, SETS } from './env.js?v=dd86f1b9';
+import { FAM, SITES, SITE, ouvert, faits } from './vie.js?v=dd86f1b9';
+import { SOLS, TRAITS, ORB, lignes, lunes, NAT, NM, pct } from './monde.js?v=dd86f1b9';
+import * as Ex from './exped.js?v=dd86f1b9';
+import * as Lg from './ligne.js?v=dd86f1b9';
+import * as Es from './essai.js?v=dd86f1b9';
+import * as Wr from './guerre.js?v=dd86f1b9';
+import { U, TROUPES, NAVIRES, tourStat, ecranHp, resoudre } from './combat.js?v=dd86f1b9';
+import { Arbre } from './arbre.js?v=dd86f1b9';
+import { Menu } from './menu.js?v=dd86f1b9';
+import * as Col from './colonie.js?v=dd86f1b9';
+import { PEUPLES, espece } from './peuple.js?v=dd86f1b9';
 export const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const P = {
@@ -130,7 +130,7 @@ export class UI {
     else if (e.v === 'att') h += `<div class="cat">Où</div><div class="seg">${Wr.POSTES.map(p => act('to:' + p.id, e.to === p.id, `${p.n}<small>${SOLS[p.pl.s].n.replace('Sol ', '')}</small>`)).join('')}</div><div class="set"><label for="es-l" id="es-lv">Niveau ${e.l}</label><input id="es-l" type="range" min="1" max="15" value="${e.l}"></div><div class="cat">Ma flotte</div>${cartes(Es.FLOTTES.filter(f => f[0] !== 'leviathan'), e.atP, 'at')}${regle('at')}<button class="btn" data-a="es" data-v="go:0">Lancer l'assaut</button>`;
     else if (e.v === 'nav') h += `<div class="cat">Touche un engin pour tourner autour</div>${cartes(Es.VUES.map(k => [k, U[k].n, k]), '', 'nav')}`;
     else h += `<div class="cat">Lune la plus proche</div><div class="lus es-m">${NAT.map((n, i) => act('lune:' + i, 0, `<i class="lu l${i}"></i><b>${n[1].replace('Lune ', '').replace(/^de |^à /, '')}</b>`)).join('')}</div><div class="cat">Habitants</div><div class="seg">${Object.keys(PEUPLES).map(k => act('esp:' + k, espece() === k, PEUPLES[k].n)).join('')}</div><div class="cat">Distance au soleil</div><div class="seg s9">${[...Array(ORB).keys()].map(i => act('o:' + (i + 1), S.pl.o === i + 1, i + 1)).join('')}</div><div class="cat">Sol</div><div class="seg">${Object.keys(SOLS).map(k => act('s:' + k, S.pl.s === k, `<i class="pt" style="--c:${teinte({ s: k })}"></i>${SOLS[k].n.replace('Sol ', '')}`)).join('')}</div><button class="btn alt" style="margin-top:12px" data-a="es" data-v="tir">Tirer une planète au sort</button><div class="cat">Météo</div><div class="seg">${act('met:clair', 0, 'Ciel clair')}${act('met:sable', 0, 'Poussière')}${act('met:pluie', 0, 'Pluie')}</div><div class="cat">Niveau de tous les bâtiments</div><div class="seg s4">${Es.NIVEAUX.map(n => act('niv:' + n, e.niv === n, n)).join('')}</div>`;
-    return h + '<p class="note">Le reste du menu marche aussi : tout est gratuit, un chantier prend 7 secondes, un trajet 20.</p>';
+    return h + '<p class="note">Le reste du menu marche aussi : tout est gratuit, un chantier prend 7 secondes, un trajet 20.</p><button class="btn alt" data-a="esenvoi">Envoyer ce monde à quelqu\'un</button>';
   }
   // ---- armee
   armee() {
@@ -159,11 +159,12 @@ export class UI {
     const o = this.on, t = m => this.toast(m); if (a === 'lgnew' || a === 'lgjoin') { const j = $('am-j').value.trim(); if (!j) { $('am-j').focus(); t('Écris ton prénom'); return; } const g = a === 'lgjoin' ? Lg.nettoie($('am-l').value) : null; if (a === 'lgjoin' && !g) { $('am-l').focus(); t('Ce lien ne ressemble pas à une invitation'); return; } el.disabled = true; await o.entrer(g, j); el.disabled = false; this.sig = ''; if (this.view === 'amis') this.render(); }
     else if (a === 'tri') { this.tri = v; this.render(); } else if (a === 'voisin') { this.close(); o.sys(true, v); }
     else if (a === 'inviter') { const u = Lg.lien(), x = { title: 'Ocre', text: `Rejoins mon système dans Ocre : tu auras ta propre planète, voisine de ${S.name}.`, url: u }; try { if (navigator.share) await navigator.share(x); else { await navigator.clipboard.writeText(u); t('Lien copié'); } } catch (e) { if (e.name !== 'AbortError') this.montre('Lien à envoyer', u); } }
+    else if (a === 'esenvoi') { const u = Lg.SITE() + '#essai', x = { title: 'Ocre', text: 'Essaie Ocre : une planète à faire revivre, avec tout de débloqué.', url: u }; try { if (navigator.share) await navigator.share(x); else { await navigator.clipboard.writeText(u); t('Lien copié'); } } catch (e) { if (e.name !== 'AbortError') this.montre('Lien à envoyer', u); } }
     else if (a === 'perso') { const u = Lg.lienPerso(); try { await navigator.clipboard.writeText(u); t('Lien personnel copié'); } catch (e) { this.montre('Ton lien personnel', u); } }
     else if (a === 'lgquit') { if (el.dataset.ok) { o.partir(); this.sig = ''; this.render(); } else { el.dataset.ok = 1; el.textContent = 'Sûr ? Tes voisins ne te verront plus'; } }
     else if (a === 'partir') o.installer();
   }
-  actAmis(a, v, el) { if (!['lgnew', 'lgjoin', 'tri', 'voisin', 'inviter', 'perso', 'lgquit', 'partir'].includes(a)) return false; this.actAmis2(a, v, el); return true; }
+  actAmis(a, v, el) { if (!['lgnew', 'lgjoin', 'tri', 'voisin', 'inviter', 'esenvoi', 'perso', 'lgquit', 'partir'].includes(a)) return false; this.actAmis2(a, v, el); return true; }
   montre(h, u) { this.card(h, 'Appuie longuement pour le copier.', 'Fermer', null, null, null, null, `<textarea class="tin" readonly rows="4">${esc(u)}</textarea>`); }
   sigAmis() { return this.tri + JSON.stringify([!!S.lg, Lg.classement(this.tri || 'pr').map(c => [c.id, c.moi ? 0 : c.on, Math.round(c.val * 100)]), Object.keys(Lg.R.b).length, Lg.R.ok]); }
   amis() {

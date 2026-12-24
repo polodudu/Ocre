@@ -1,15 +1,15 @@
 // Le panneau « Voisins » : messages, commerce, alliances, avec les planetes du jeu et avec les vrais amis ; et le panneau des campagnes d'espionnage
-import { S, VITE, best } from './game.js?v=2d6470d1';
-import { RES } from './content.js?v=2d6470d1';
-import { VOI, VOIS } from './monde.js?v=2d6470d1';
-import { VOIX, DIT } from './voix.js?v=2d6470d1';
-import { clamp } from './math.js?v=2d6470d1';
-import { U } from './combat.js?v=2d6470d1';
-import * as Sta from './station.js?v=2d6470d1';
-import * as Lg from './ligne.js?v=2d6470d1';
-import * as V from './voisins.js?v=2d6470d1';
-import * as Ca from './campagnes.js?v=2d6470d1';
-import { $, icon, nf, tf } from './ui.js?v=2d6470d1';
+import { S, VITE, best } from './game.js?v=dd86f1b9';
+import { RES } from './content.js?v=dd86f1b9';
+import { VOI, VOIS } from './monde.js?v=dd86f1b9';
+import { VOIX, DIT } from './voix.js?v=dd86f1b9';
+import { clamp } from './math.js?v=dd86f1b9';
+import { U } from './combat.js?v=dd86f1b9';
+import * as Sta from './station.js?v=dd86f1b9';
+import * as Lg from './ligne.js?v=dd86f1b9';
+import * as V from './voisins.js?v=dd86f1b9';
+import * as Ca from './campagnes.js?v=dd86f1b9';
+import { $, icon, nf, tf } from './ui.js?v=dd86f1b9';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), fr = t => esc(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'), nb = v => Math.round(v).toLocaleString('fr-FR'), pc = v => (v > 0 ? '+' : '−') + Math.round(Math.abs(v) * 100) + '\u00a0%', s_ = n => n > 1 ? 's' : '';
 const IC = r => r === 'vi' ? 'serre' : r === 'ha' ? 'peuple' : r, COUL = r => r === 'vi' ? '#a6dc6a' : r === 'ha' ? '#f0c9a0' : RES[r].c, NB = { fe: 'Fer', si: 'Silice', gl: 'Glace', da: 'Données', vi: 'Vivres', ha: 'Une famille' };
 const ilya = t => { const s = Math.max(0, S.t / 1000 - t); return s < 60 ? "à l'instant" : s < 172800 ? 'il y a ' + tf(s < 3600 ? Math.floor(s / 60) * 60 : Math.floor(s / 3600) * 3600) : `il y a ${Math.floor(s / 86400)} jours`; };

@@ -1,8 +1,8 @@
 // Joueur : commandes tactiles et clavier, marche, jetpack, nage, collisions, rover
-import { height, normalAt, noise } from './terrain.js?v=2d6470d1';
-import { SOL } from './solids.js?v=2d6470d1';
-import * as To from './toits.js?v=2d6470d1';
-import { clamp, damp, lerp, smooth, TAU } from './math.js?v=2d6470d1';
+import { height, normalAt, noise } from './terrain.js?v=dd86f1b9';
+import { SOL } from './solids.js?v=dd86f1b9';
+import * as To from './toits.js?v=dd86f1b9';
+import { clamp, damp, lerp, smooth, TAU } from './math.js?v=dd86f1b9';
 const GRAV = 6.2; // un peu moins de deux tiers de la Terre
 export class Input {
   constructor(el) {
